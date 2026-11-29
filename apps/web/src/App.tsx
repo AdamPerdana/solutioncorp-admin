@@ -1,20 +1,18 @@
-import { Box, Typography, Button, withTheme, colors} from "@mui/material";
-
+import { Route, Routes } from "react-router";
+import ComingSoon from "./components/ComingSoon";
+import DashboardPage from "./features/dashboard/DashboardPage";
+import DashboardLayout from "./layout/DashboardLayout";
 
 export default function App() {
   return (
-    <Box sx={{ p: 4 }}>
-      <Typography variant="h4">Solution Corp Admin</Typography>
-      <Typography variant="body2" sx={{ color: "text.secondary", mt: 1 }}>
-        Tema sudah terpasang.
-      </Typography>
-      <Button variant="contained" size="medium" color="secondary"
-        onClick={() => {
-          alert("Tombol diklik!");
-        }}
-      >
-        Klik Saya
-      </Button>
-    </Box>
+    <Routes>
+      <Route element={<DashboardLayout />}>
+        {/* DASHBOARD */}
+        <Route path="/" element={<DashboardPage />} />
+
+        {/* Halaman yang belum dibuat */}
+        <Route path="*" element={<ComingSoon />} />
+      </Route>
+    </Routes>
   );
 }
