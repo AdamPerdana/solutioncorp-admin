@@ -1,26 +1,80 @@
-import { Box } from "@mui/material";
+import { useState } from "react";
+import { AppBar, Box, Drawer, IconButton, Toolbar, Typography } from "@mui/material";
+import MenuOutlined from "@mui/icons-material/MenuOutlined";
 import { Outlet } from "react-router";
 import Sidebar from "./Sidebar";
 
 const SIDEBAR_WIDTH = 260;
 
+const sidebarPaperSx = {
+  width: SIDEBAR_WIDTH,
+  boxSizing: "border-box",
+  bgcolor: "background.paper",
+  backgroundImage: "none",
+  borderRight: 1,
+  borderColor: "divider",
+} as const;
+
 export default function DashboardLayout() {
+  const [mobileOpen, setMobileOpen] = useState(false);
+
   return (
     <Box sx={{ display: "flex", minHeight: "100vh" }}>
-      <Box
-        component="aside"
+      {/* Bar atas: hanya di HP */}
+      <AppBar
+        position="fixed"
+        elevation={0}
         sx={{
-          width: SIDEBAR_WIDTH,
-          flexShrink: 0,
+          display: { xs: "flex", md: "none" },
           bgcolor: "background.paper",
-          borderRight: 1,
+          backgroundImage: "none",
+          borderBottom: 1,
           borderColor: "divider",
         }}
       >
-        <Sidebar />
+        <Toolbar>
+          <IconButton
+            edge="start"
+            color="inherit"
+            aria-label="Buka menu"
+            onClick={() => setMobileOpen(true)}
+            sx={{ mr: 1 }}
+          >
+            <MenuOutlined />
+          </IconButton>
+          <Typography variant="h6" sx={{ fontSize: 16 }}>
+            Solution Corp Admin
+          </Typography>
+        </Toolbar>
+      </AppBar>
+
+      {/* Sidebar */}
+      <Box component="aside" sx={{ width: { md: SIDEBAR_WIDTH }, flexShrink: { md: 0 } }}>
+        {/* HP: muncul saat tombol ☰ diklik */}
+        <Drawer
+          variant="temporary"
+          open={mobileOpen}
+          onClose={() => setMobileOpen(false)}
+          sx={{ display: { xs: "block", md: "none" } }}
+          slotProps={{ paper: { sx: sidebarPaperSx } }}
+        >
+          <Sidebar onNavigate={() => setMobileOpen(false)} />
+        </Drawer>
+
+        {/* Desktop: selalu tampil */}
+        <Drawer
+          variant="permanent"
+          open
+          sx={{ display: { xs: "none", md: "block" } }}
+          slotProps={{ paper: { sx: sidebarPaperSx } }}
+        >
+          <Sidebar />
+        </Drawer>
       </Box>
 
-      <Box component="main" sx={{ flexGrow: 1, minWidth: 0, p: 4 }}>
+      {/* Isi halaman */}
+      <Box component="main" sx={{ flexGrow: 1, minWidth: 0, p: { xs: 2, md: 4 } }}>
+        <Toolbar sx={{ display: { xs: "block", md: "none" } }} />
         <Outlet />
       </Box>
     </Box>

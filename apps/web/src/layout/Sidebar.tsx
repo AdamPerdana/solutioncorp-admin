@@ -44,6 +44,10 @@ type MenuSection = {
   items: MenuItem[];
 };
 
+type SidebarProps = {
+  onNavigate?: () => void;
+};
+
 const menuSections: MenuSection[] = [
   {
     items: [{ label: "Dashboard", path: "/", icon: DashboardOutlined }],
@@ -109,7 +113,7 @@ function isMenuActive(pathname: string, menuPath: string) {
   return pathname.startsWith(menuPath);
 }
 
-export default function Sidebar() {
+export default function Sidebar({ onNavigate }: SidebarProps) {
   const { pathname } = useLocation();
 
   return (
@@ -158,6 +162,7 @@ export default function Sidebar() {
                 component={NavLink}
                 to={item.path}
                 selected={active}
+                onClick={onNavigate}
                 sx={{
                   borderRadius: 2,
                   "&.Mui-selected": { bgcolor: "rgba(62,157,217,0.14)" },

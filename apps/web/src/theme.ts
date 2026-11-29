@@ -31,12 +31,16 @@ const theme = createTheme({
     borderRadius: 12,
   },
   components: {
-    MuiCssBaseline: {
-      styleOverrides: {
-        body: {
-          backgroundImage:
-            "radial-gradient(ellipse 900px 500px at 50% -10%, rgba(62,157,217,0.14), transparent)",
-          backgroundAttachment: "fixed",
+  MuiCssBaseline: {
+    styleOverrides: {
+      "*": {
+        scrollbarWidth: "thin",
+        scrollbarColor: "rgba(255,255,255,0.15) transparent",
+      },
+      body: {
+        backgroundImage:
+          "radial-gradient(ellipse 900px 500px at 50% -10%, rgba(62,157,217,0.14), transparent)",
+        backgroundAttachment: "fixed",
         },
       },
     },
