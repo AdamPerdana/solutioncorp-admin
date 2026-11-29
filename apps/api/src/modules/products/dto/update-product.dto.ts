@@ -1,40 +1,8 @@
-import {
-  IsBoolean,
-  IsInt,
-  IsNotEmpty,
-  IsOptional,
-  IsString,
-  MaxLength,
-  Min,
-} from "class-validator";
+import { PartialType } from "@nestjs/swagger";
+import { IsBoolean, IsOptional } from "class-validator";
+import { CreateProductDto } from "./create-product.dto.js";
 
-// semua field opsional: kirim yang mau diubah aja
-// stock & avgCost sengaja ga ada -> kalau dikirim ditolak 400 (forbidNonWhitelisted)
-export class UpdateProductDto {
-  // kalau dikirim, aturannya sama kayak waktu create
-  @IsOptional()
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(50)
-  sku?: string;
-
-  @IsOptional()
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(200)
-  name?: string;
-
-  @IsOptional()
-  @IsInt()
-  @Min(0)
-  defaultPrice?: number;
-
-  @IsOptional()
-  @IsInt()
-  @Min(0)
-  minStock?: number;
-
-  // buat nonaktifkan / aktifkan lagi
+export class UpdateProductDto extends PartialType(CreateProductDto) {
   @IsOptional()
   @IsBoolean()
   isActive?: boolean;
