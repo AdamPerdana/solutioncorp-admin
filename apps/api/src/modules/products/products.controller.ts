@@ -6,35 +6,36 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
 } from "@nestjs/common";
 import { ProductsService } from "./products.service.js";
 import { CreateProductDto } from "./dto/create-product.dto.js";
+import { QueryProductDto } from "./dto/query-product.dto.js";
 import { UpdateProductDto } from "./dto/update-product.dto.js";
 
 @Controller("products")
 export class ProductsController {
   constructor(private readonly productsService: ProductsService) {}
 
-  // GET /products -> semua produk
+  // GET /products?search=...&status=... -> filter dicek QueryProductDto
   @Get()
-  findAll() {
-    return this.productsService.findAll();
+  findAll(@Query() query: QueryProductDto) {
+    return this.productsService.findAll(query);
   }
 
-  // GET /products/1 -> 1 produk, id bukan angka langsung 400
+  // GET /products/1
   @Get(":id")
   findOne(@Param("id", ParseIntPipe) id: number) {
     return this.productsService.findOne(id);
   }
 
-  // POST /products -> bikin produk, body dicek CreateProductDto
+  // POST /products
   @Post()
   create(@Body() dto: CreateProductDto) {
     return this.productsService.create(dto);
   }
 
-  // PATCH /products/1 -> edit sebagian, gabungan @Param (id) + @Body (data)
- 
+  // PATCH /products/1
   @Patch(":id")
   update(
     @Param("id", ParseIntPipe) id: number,
