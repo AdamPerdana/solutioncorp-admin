@@ -8,6 +8,7 @@ import {
   TableContainer,
   TableHead,
   TableRow,
+  TextField,
   ToggleButton,
   ToggleButtonGroup,
   Typography,
@@ -15,15 +16,19 @@ import {
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { formatRupiah } from "../../lib/format";
+import { useDebounce } from "../../lib/useDebounce";
 import { getProducts } from "./api";
 import type { ProductStatus } from "./types";
 
 export default function ProductsPage() {
+  const [search, setSearch] = useState("");
   const [status, setStatus] = useState<ProductStatus>("all");
+  const debouncedSearch = useDebounce(search);
 
   const { data, isLoading, isError } = useQuery({
-    queryKey: ["products", { status }],
-    queryFn: () => getProducts({ status }),
+    queryKey: ["products", { search: debouncedSearch, status }],
+    queryFn: () =>
+      getProducts({ search: debouncedSearch || undefined, status }),
     placeholderData: keepPreviousData,
   });
 
@@ -82,7 +87,14 @@ export default function ProductsPage() {
         Kelola daftar produk, harga, dan status.
       </Typography>
 
-      <Box sx={{ mt: 3, mb: 2 }}>
+      <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2, mt: 3, mb: 2 }}>
+        <TextField
+          size="small"
+          placeholder="Cari nama atau SKU"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+
         <ToggleButtonGroup
           value={status}
           exclusive
