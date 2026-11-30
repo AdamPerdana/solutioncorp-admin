@@ -1,5 +1,7 @@
+import AddOutlined from "@mui/icons-material/AddOutlined";
 import {
   Box,
+  Button,
   Chip,
   Paper,
   Table,
@@ -18,11 +20,13 @@ import { useState } from "react";
 import { formatRupiah } from "../../lib/format";
 import { useDebounce } from "../../lib/useDebounce";
 import { getProducts } from "./api";
+import ProductFormDialog from "./ProductFormDialog";
 import type { ProductStatus } from "./types";
 
 export default function ProductsPage() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<ProductStatus>("all");
+  const [formOpen, setFormOpen] = useState(false);
   const debouncedSearch = useDebounce(search);
 
   const { data, isLoading, isError } = useQuery({
@@ -82,10 +86,29 @@ export default function ProductsPage() {
 
   return (
     <Box>
-      <Typography variant="h4">Produk</Typography>
-      <Typography variant="body2" sx={{ color: "text.secondary", mt: 1 }}>
-        Kelola daftar produk, harga, dan status.
-      </Typography>
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "flex-start",
+          gap: 2,
+        }}
+      >
+        <Box>
+          <Typography variant="h4">Produk</Typography>
+          <Typography variant="body2" sx={{ color: "text.secondary", mt: 1 }}>
+            Kelola daftar produk, harga, dan status.
+          </Typography>
+        </Box>
+
+        <Button
+          variant="contained"
+          startIcon={<AddOutlined />}
+          onClick={() => setFormOpen(true)}
+        >
+          Tambah Produk
+        </Button>
+      </Box>
 
       <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2, mt: 3, mb: 2 }}>
         <TextField
@@ -110,6 +133,8 @@ export default function ProductsPage() {
       </Box>
 
       {content}
+
+      <ProductFormDialog open={formOpen} onClose={() => setFormOpen(false)} />
     </Box>
   );
 }

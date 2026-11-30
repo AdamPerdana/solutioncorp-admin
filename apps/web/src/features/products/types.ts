@@ -17,3 +17,10 @@ export type ProductQuery = {
   search?: string;
   status?: ProductStatus;
 };
+
+export type CreateProductInput = {
+  sku: string;
+  name: string;
+  defaultPrice: number;
+  minStock?: number;
+};
