@@ -172,9 +172,6 @@ export default function ProductsPage() {
       >
         <Box>
           <Typography variant="h4">Produk</Typography>
-          <Typography variant="body2" sx={{ color: "text.secondary", mt: 1 }}>
-            Kelola daftar produk, harga, dan status.
-          </Typography>
         </Box>
 
         <Button
