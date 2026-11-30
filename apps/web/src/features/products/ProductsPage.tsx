@@ -1,9 +1,11 @@
 import AddOutlined from "@mui/icons-material/AddOutlined";
 import {
+  Alert,
   Box,
   Button,
   Chip,
   Paper,
+  Snackbar,
   Table,
   TableBody,
   TableCell,
@@ -27,6 +29,7 @@ export default function ProductsPage() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<ProductStatus>("all");
   const [formOpen, setFormOpen] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const debouncedSearch = useDebounce(search);
 
   const { data, isLoading, isError } = useQuery({
@@ -134,7 +137,29 @@ export default function ProductsPage() {
 
       {content}
 
-      <ProductFormDialog open={formOpen} onClose={() => setFormOpen(false)} />
+      <ProductFormDialog
+        open={formOpen}
+        onClose={() => setFormOpen(false)}
+        onSaved={(product) => {
+          setFormOpen(false);
+          setNotice(`Produk ${product.name} berhasil ditambahkan`);
+        }}
+      />
+
+      <Snackbar
+        open={notice !== null}
+        autoHideDuration={3000}
+        onClose={() => setNotice(null)}
+        anchorOrigin={{ vertical: "top", horizontal: "right" }}
+      >
+        <Alert
+          severity="success"
+          variant="filled"
+          onClose={() => setNotice(null)}
+        >
+          {notice}
+        </Alert>
+      </Snackbar>
     </Box>
   );
 }
