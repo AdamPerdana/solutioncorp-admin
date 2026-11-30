@@ -17,7 +17,7 @@ import { getProducts } from "./api";
 export default function ProductsPage() {
   const { data, isLoading, isError } = useQuery({
     queryKey: ["products"],
-    queryFn: getProducts,
+    queryFn: () => getProducts({}),
   });
 
   if (isLoading) {

@@ -1,7 +1,7 @@
-import { api } from "../../lib/api" 
-import type { Product } from "./types"
+import { api } from "../../lib/api";
+import type { Product, ProductQuery } from "./types";
 
-export async function getProducts() {
-    const response = await api.get<Product[]>("/products");
-    return response.data;
+export async function getProducts(query: ProductQuery) {
+  const response = await api.get<Product[]>("/products", { params: query });
+  return response.data;
 }

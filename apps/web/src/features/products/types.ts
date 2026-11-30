@@ -10,3 +10,10 @@ export type Product = {
   createdAt: string;
   updatedAt: string;
 };
+
+export type ProductStatus = "active" | "inactive" | "all";
+
+export type ProductQuery = {
+  search?: string;
+  status?: ProductStatus;
+};
