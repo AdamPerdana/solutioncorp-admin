@@ -11,11 +11,12 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
 import { useState } from "react";
-import { createProduct } from "./api";
-import type { Product } from "./types";
+import { createProduct, updateProduct } from "./api";
+import type { CreateProductInput, Product } from "./types";
 
 type Props = {
   open: boolean;
+  product: Product | null;
   onClose: () => void;
   onSaved: (product: Product) => void;
 };
@@ -27,6 +28,17 @@ const emptyForm = {
   minStock: "",
 };
 
+function toForm(product: Product | null) {
+  if (!product) return emptyForm;
+
+  return {
+    sku: product.sku,
+    name: product.name,
+    defaultPrice: String(product.defaultPrice),
+    minStock: String(product.minStock),
+  };
+}
+
 function getErrorMessage(error: unknown) {
   if (isAxiosError(error)) {
     const message = error.response?.data?.message;
@@ -36,21 +48,33 @@ function getErrorMessage(error: unknown) {
   return "Gagal menyimpan produk, coba lagi.";
 }
 
-export default function ProductFormDialog({ open, onClose, onSaved }: Props) {
+export default function ProductFormDialog({
+  open,
+  product,
+  onClose,
+  onSaved,
+}: Props) {
   const queryClient = useQueryClient();
-  const [form, setForm] = useState(emptyForm);
+  const [form, setForm] = useState(() => toForm(product));
+  const isEdit = product !== null;
 
   const mutation = useMutation({
-    mutationFn: createProduct,
-    onSuccess: (product) => {
+    mutationFn: (input: CreateProductInput) =>
+      product ? updateProduct(product.id, input) : createProduct(input),
+    onSuccess: (saved) => {
       queryClient.invalidateQueries({ queryKey: ["products"] });
-      setForm(emptyForm);
-      onSaved(product);
+      resetForm();
+      onSaved(saved);
     },
   });
 
   const isSkuConflict =
     isAxiosError(mutation.error) && mutation.error.response?.status === 409;
+
+  function resetForm() {
+    setForm(toForm(product));
+    mutation.reset();
+  }
 
   function handleSubmit() {
     mutation.mutate({
@@ -62,14 +86,13 @@ export default function ProductFormDialog({ open, onClose, onSaved }: Props) {
   }
 
   function handleClose() {
-    setForm(emptyForm);
-    mutation.reset();
+    resetForm();
     onClose();
   }
 
   return (
     <Dialog open={open} onClose={handleClose} fullWidth maxWidth="sm">
-      <DialogTitle>Tambah Produk</DialogTitle>
+      <DialogTitle>{isEdit ? "Edit Produk" : "Tambah Produk"}</DialogTitle>
 
       <DialogContent>
         <Stack spacing={2} sx={{ mt: 1 }}>

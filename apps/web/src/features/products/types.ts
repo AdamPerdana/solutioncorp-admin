@@ -24,3 +24,7 @@ export type CreateProductInput = {
   defaultPrice: number;
   minStock?: number;
 };
+
+export type UpdateProductInput = Partial<CreateProductInput> & {
+  isActive?: boolean;
+};

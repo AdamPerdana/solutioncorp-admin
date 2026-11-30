@@ -1,9 +1,11 @@
 import AddOutlined from "@mui/icons-material/AddOutlined";
+import EditOutlined from "@mui/icons-material/EditOutlined";
 import {
   Alert,
   Box,
   Button,
   Chip,
+  IconButton,
   Paper,
   Snackbar,
   Table,
@@ -15,6 +17,7 @@ import {
   TextField,
   ToggleButton,
   ToggleButtonGroup,
+  Tooltip,
   Typography,
 } from "@mui/material";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
@@ -23,12 +26,13 @@ import { formatRupiah } from "../../lib/format";
 import { useDebounce } from "../../lib/useDebounce";
 import { getProducts } from "./api";
 import ProductFormDialog from "./ProductFormDialog";
-import type { ProductStatus } from "./types";
+import type { Product, ProductStatus } from "./types";
 
 export default function ProductsPage() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<ProductStatus>("all");
   const [formOpen, setFormOpen] = useState(false);
+  const [editing, setEditing] = useState<Product | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const debouncedSearch = useDebounce(search);
 
@@ -38,6 +42,16 @@ export default function ProductsPage() {
       getProducts({ search: debouncedSearch || undefined, status }),
     placeholderData: keepPreviousData,
   });
+
+  function openCreate() {
+    setEditing(null);
+    setFormOpen(true);
+  }
+
+  function openEdit(product: Product) {
+    setEditing(product);
+    setFormOpen(true);
+  }
 
   let content;
 
@@ -59,6 +73,7 @@ export default function ProductsPage() {
               <TableCell align="right">Stok</TableCell>
               <TableCell align="right">Min. Stok</TableCell>
               <TableCell>Status</TableCell>
+              <TableCell align="right">Aksi</TableCell>
             </TableRow>
           </TableHead>
 
@@ -78,6 +93,13 @@ export default function ProductsPage() {
                     color={product.isActive ? "success" : "default"}
                     size="small"
                   />
+                </TableCell>
+                <TableCell align="right">
+                  <Tooltip title="Edit">
+                    <IconButton size="small" onClick={() => openEdit(product)}>
+                      <EditOutlined fontSize="small" />
+                    </IconButton>
+                  </Tooltip>
                 </TableCell>
               </TableRow>
             ))}
@@ -107,7 +129,7 @@ export default function ProductsPage() {
         <Button
           variant="contained"
           startIcon={<AddOutlined />}
-          onClick={() => setFormOpen(true)}
+          onClick={openCreate}
         >
           Tambah Produk
         </Button>
@@ -138,11 +160,17 @@ export default function ProductsPage() {
       {content}
 
       <ProductFormDialog
+        key={editing?.id ?? "new"}
         open={formOpen}
+        product={editing}
         onClose={() => setFormOpen(false)}
-        onSaved={(product) => {
+        onSaved={(saved) => {
           setFormOpen(false);
-          setNotice(`Produk ${product.name} berhasil ditambahkan`);
+          setNotice(
+            editing
+              ? `Produk ${saved.name} berhasil diperbarui`
+              : `Produk ${saved.name} berhasil ditambahkan`,
+          );
         }}
       />
 
