@@ -1,45 +1,25 @@
 import AddOutlined from "@mui/icons-material/AddOutlined";
-import BlockOutlined from "@mui/icons-material/BlockOutlined";
-import CheckCircleOutlined from "@mui/icons-material/CheckCircleOutlined";
-import EditOutlined from "@mui/icons-material/EditOutlined";
 import {
   Alert,
   Box,
   Button,
-  Chip,
-  IconButton,
-  Paper,
   Snackbar,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
   TextField,
   ToggleButton,
   ToggleButtonGroup,
-  Tooltip,
   Typography,
 } from "@mui/material";
-import {
-  keepPreviousData,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
 import { useState } from "react";
 import ConfirmDialog from "../../components/ConfirmDialog";
-import { formatRupiah } from "../../lib/format";
 import { useDebounce } from "../../lib/useDebounce";
-import { getProducts, updateProduct } from "./api";
 import ProductFormDialog from "./ProductFormDialog";
+import ProductsTable from "./ProductsTable";
+import { useProducts, useToggleProductActive } from "./queries";
 import type { Product, ProductStatus } from "./types";
 
 type Notice = { message: string; severity: "success" | "error" };
 
 export default function ProductsPage() {
-  const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<ProductStatus>("all");
   const [formOpen, setFormOpen] = useState(false);
@@ -49,31 +29,11 @@ export default function ProductsPage() {
   const [notice, setNotice] = useState<Notice | null>(null);
   const debouncedSearch = useDebounce(search);
 
-  const { data, isLoading, isError } = useQuery({
-    queryKey: ["products", { search: debouncedSearch, status }],
-    queryFn: () =>
-      getProducts({ search: debouncedSearch || undefined, status }),
-    placeholderData: keepPreviousData,
+  const { data, isLoading, isError } = useProducts({
+    search: debouncedSearch || undefined,
+    status,
   });
-
-  const toggleMutation = useMutation({
-    mutationFn: (product: Product) =>
-      updateProduct(product.id, { isActive: !product.isActive }),
-    onSuccess: (saved) => {
-      queryClient.invalidateQueries({ queryKey: ["products"] });
-      setConfirmOpen(false);
-      setNotice({
-        message: saved.isActive
-          ? `Produk ${saved.name} diaktifkan`
-          : `Produk ${saved.name} dinonaktifkan`,
-        severity: "success",
-      });
-    },
-    onError: () => {
-      setConfirmOpen(false);
-      setNotice({ message: "Gagal mengubah status produk", severity: "error" });
-    },
-  });
+  const toggleMutation = useToggleProductActive();
 
   function openCreate() {
     setEditing(null);
@@ -90,6 +50,29 @@ export default function ProductsPage() {
     setConfirmOpen(true);
   }
 
+  function confirmToggle() {
+    if (!toggling) return;
+
+    toggleMutation.mutate(toggling, {
+      onSuccess: (saved) => {
+        setConfirmOpen(false);
+        setNotice({
+          message: saved.isActive
+            ? `Produk ${saved.name} diaktifkan`
+            : `Produk ${saved.name} dinonaktifkan`,
+          severity: "success",
+        });
+      },
+      onError: () => {
+        setConfirmOpen(false);
+        setNotice({
+          message: "Gagal mengubah status produk",
+          severity: "error",
+        });
+      },
+    });
+  }
+
   const willDeactivate = toggling?.isActive ?? false;
 
   let content;
@@ -102,61 +85,7 @@ export default function ProductsPage() {
     content = <Typography>Tidak ada produk</Typography>;
   } else {
     content = (
-      <TableContainer component={Paper}>
-        <Table>
-          <TableHead>
-            <TableRow>
-              <TableCell>SKU</TableCell>
-              <TableCell>Nama</TableCell>
-              <TableCell align="right">Harga</TableCell>
-              <TableCell align="right">Stok</TableCell>
-              <TableCell align="right">Min. Stok</TableCell>
-              <TableCell>Status</TableCell>
-              <TableCell align="right">Aksi</TableCell>
-            </TableRow>
-          </TableHead>
-
-          <TableBody>
-            {data.map((product) => (
-              <TableRow key={product.id}>
-                <TableCell>{product.sku}</TableCell>
-                <TableCell>{product.name}</TableCell>
-                <TableCell align="right">
-                  {formatRupiah(product.defaultPrice)}
-                </TableCell>
-                <TableCell align="right">{product.stock}</TableCell>
-                <TableCell align="right">{product.minStock}</TableCell>
-                <TableCell>
-                  <Chip
-                    label={product.isActive ? "Aktif" : "Nonaktif"}
-                    color={product.isActive ? "success" : "default"}
-                    size="small"
-                  />
-                </TableCell>
-                <TableCell align="right">
-                  <Tooltip title="Edit">
-                    <IconButton size="small" onClick={() => openEdit(product)}>
-                      <EditOutlined fontSize="small" />
-                    </IconButton>
-                  </Tooltip>
-                  <Tooltip title={product.isActive ? "Nonaktifkan" : "Aktifkan"}>
-                    <IconButton
-                      size="small"
-                      onClick={() => openToggle(product)}
-                    >
-                      {product.isActive ? (
-                        <BlockOutlined fontSize="small" />
-                      ) : (
-                        <CheckCircleOutlined fontSize="small" />
-                      )}
-                    </IconButton>
-                  </Tooltip>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </TableContainer>
+      <ProductsTable products={data} onEdit={openEdit} onToggle={openToggle} />
     );
   }
 
@@ -166,13 +95,11 @@ export default function ProductsPage() {
         sx={{
           display: "flex",
           justifyContent: "space-between",
-          alignItems: "flex-start",
+          alignItems: "center",
           gap: 2,
         }}
       >
-        <Box>
-          <Typography variant="h4">Produk</Typography>
-        </Box>
+        <Typography variant="h4">Produk</Typography>
 
         <Button
           variant="contained"
@@ -185,7 +112,6 @@ export default function ProductsPage() {
 
       <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2, mt: 3, mb: 2 }}>
         <TextField
-          size="small"
           placeholder="Cari nama atau SKU"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -234,9 +160,7 @@ export default function ProductsPage() {
         confirmLabel={willDeactivate ? "Nonaktifkan" : "Aktifkan"}
         confirmColor={willDeactivate ? "error" : "primary"}
         loading={toggleMutation.isPending}
-        onConfirm={() => {
-          if (toggling) toggleMutation.mutate(toggling);
-        }}
+        onConfirm={confirmToggle}
         onCancel={() => setConfirmOpen(false)}
       />
 
