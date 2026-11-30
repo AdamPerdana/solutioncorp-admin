@@ -19,10 +19,11 @@ const theme = createTheme({
   },
   typography: {
     fontFamily: bodyFont,
+    fontSize: 13,
     h1: { fontFamily: headingFont, fontWeight: 600 },
     h2: { fontFamily: headingFont, fontWeight: 600 },
     h3: { fontFamily: headingFont, fontWeight: 600 },
-    h4: { fontFamily: headingFont, fontWeight: 600 },
+    h4: { fontFamily: headingFont, fontWeight: 600, fontSize: "1.5rem" },
     h5: { fontFamily: headingFont, fontWeight: 600 },
     h6: { fontFamily: headingFont, fontWeight: 600 },
     button: { textTransform: "none" },
@@ -31,17 +32,27 @@ const theme = createTheme({
     borderRadius: 12,
   },
   components: {
-  MuiCssBaseline: {
-    styleOverrides: {
-      "*": {
-        scrollbarWidth: "thin",
-        scrollbarColor: "rgba(255,255,255,0.15) transparent",
-      },
-      body: {
-        backgroundImage:
-          "radial-gradient(ellipse 900px 500px at 50% -10%, rgba(62,157,217,0.14), transparent)",
-        backgroundAttachment: "fixed",
+    MuiCssBaseline: {
+      styleOverrides: {
+        "*": {
+          scrollbarWidth: "thin",
+          scrollbarColor: "rgba(255,255,255,0.15) transparent",
         },
+        body: {
+          backgroundImage:
+            "radial-gradient(ellipse 900px 500px at 50% -10%, rgba(62,157,217,0.14), transparent)",
+          backgroundAttachment: "fixed",
+        },
+      },
+    },
+    MuiTable: {
+      defaultProps: {
+        size: "small",
+      },
+    },
+    MuiTextField: {
+      defaultProps: {
+        size: "small",
       },
     },
   },

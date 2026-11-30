@@ -32,6 +32,7 @@ import TrendingUpOutlined from "@mui/icons-material/TrendingUpOutlined";
 import TuneOutlined from "@mui/icons-material/TuneOutlined";
 import WarehouseOutlined from "@mui/icons-material/WarehouseOutlined";
 import { NavLink, useLocation } from "react-router";
+import { ROUTES } from "../config/routes";
 
 type MenuItem = {
   label: string;
@@ -50,65 +51,65 @@ type SidebarProps = {
 
 const menuSections: MenuSection[] = [
   {
-    items: [{ label: "Dashboard", path: "/", icon: DashboardOutlined }],
+    items: [{ label: "Dashboard", path: ROUTES.dashboard, icon: DashboardOutlined }],
   },
   {
     title: "PENJUALAN",
     items: [
-      { label: "POS", path: "/penjualan/pos", icon: PointOfSaleOutlined },
-      { label: "Proforma", path: "/penjualan/proforma", icon: RequestQuoteOutlined },
-      { label: "Marketplace", path: "/penjualan/marketplace", icon: StorefrontOutlined },
-      { label: "Daftar Penjualan", path: "/penjualan/daftar", icon: ReceiptLongOutlined },
-      { label: "Pengiriman", path: "/penjualan/pengiriman", icon: LocalShippingOutlined },
+      { label: "POS", path: ROUTES.pos, icon: PointOfSaleOutlined },
+      { label: "Proforma", path: ROUTES.proforma, icon: RequestQuoteOutlined },
+      { label: "Marketplace", path: ROUTES.marketplace, icon: StorefrontOutlined },
+      { label: "Daftar Penjualan", path: ROUTES.sales, icon: ReceiptLongOutlined },
+      { label: "Pengiriman", path: ROUTES.deliveries, icon: LocalShippingOutlined },
     ],
   },
   {
     title: "PERSEDIAAN",
     items: [
-      { label: "Purchase Order", path: "/persediaan/purchase-order", icon: ShoppingCartOutlined },
-      { label: "Produk", path: "/persediaan/produk", icon: Inventory2Outlined },
-      { label: "Kartu Stok", path: "/persediaan/kartu-stok", icon: ListAltOutlined },
-      { label: "Stock Opname", path: "/persediaan/stock-opname", icon: FactCheckOutlined },
+      { label: "Purchase Order", path: ROUTES.purchaseOrders, icon: ShoppingCartOutlined },
+      { label: "Produk", path: ROUTES.products, icon: Inventory2Outlined },
+      { label: "Kartu Stok", path: ROUTES.stockCard, icon: ListAltOutlined },
+      { label: "Stock Opname", path: ROUTES.stockOpname, icon: FactCheckOutlined },
     ],
   },
   {
     title: "KEUANGAN",
     items: [
-      { label: "Piutang", path: "/keuangan/piutang", icon: AccountBalanceWalletOutlined },
-      { label: "Hutang", path: "/keuangan/hutang", icon: PaymentsOutlined },
-      { label: "Biaya", path: "/keuangan/biaya", icon: ReceiptOutlined },
+      { label: "Piutang", path: ROUTES.receivables, icon: AccountBalanceWalletOutlined },
+      { label: "Hutang", path: ROUTES.payables, icon: PaymentsOutlined },
+      { label: "Biaya", path: ROUTES.expenses, icon: ReceiptOutlined },
     ],
   },
   {
     title: "KONTAK",
     items: [
-      { label: "Customer", path: "/kontak/customer", icon: PeopleOutlined },
-      { label: "Supplier", path: "/kontak/supplier", icon: WarehouseOutlined },
+      { label: "Customer", path: ROUTES.customers, icon: PeopleOutlined },
+      { label: "Supplier", path: ROUTES.suppliers, icon: WarehouseOutlined },
     ],
   },
   {
     title: "LAPORAN",
     items: [
-      { label: "Laba Rugi", path: "/laporan/laba-rugi", icon: TrendingUpOutlined },
-      { label: "Penjualan", path: "/laporan/penjualan", icon: BarChartOutlined },
-      { label: "Umur Piutang & Hutang", path: "/laporan/umur-piutang-hutang", icon: ScheduleOutlined },
-      { label: "Nilai Persediaan", path: "/laporan/nilai-persediaan", icon: AssessmentOutlined },
+      { label: "Laba Rugi", path: ROUTES.profitLossReport, icon: TrendingUpOutlined },
+      { label: "Penjualan", path: ROUTES.salesReport, icon: BarChartOutlined },
+      { label: "Umur Piutang & Hutang", path: ROUTES.agingReport, icon: ScheduleOutlined },
+      { label: "Nilai Persediaan", path: ROUTES.inventoryValueReport, icon: AssessmentOutlined },
     ],
   },
   {
     title: "PENGATURAN",
     items: [
-      { label: "Profil Perusahaan", path: "/pengaturan/profil-perusahaan", icon: BusinessOutlined },
-      { label: "Akun Admin", path: "/pengaturan/akun-admin", icon: ManageAccountsOutlined },
-      { label: "Kategori Biaya", path: "/pengaturan/kategori-biaya", icon: CategoryOutlined },
-      { label: "Setup Awal", path: "/pengaturan/setup-awal", icon: TuneOutlined },
+      { label: "Profil Perusahaan", path: ROUTES.companyProfile, icon: BusinessOutlined },
+      { label: "Akun Admin", path: ROUTES.adminAccounts, icon: ManageAccountsOutlined },
+      { label: "Kategori Biaya", path: ROUTES.expenseCategories, icon: CategoryOutlined },
+      { label: "Setup Awal", path: ROUTES.initialSetup, icon: TuneOutlined },
     ],
   },
 ];
 
 function isMenuActive(pathname: string, menuPath: string) {
-  if (menuPath === "/") {
-    return pathname === "/";
+  if (menuPath === ROUTES.dashboard) {
+    return pathname === ROUTES.dashboard;
   }
   return pathname.startsWith(menuPath);
 }
