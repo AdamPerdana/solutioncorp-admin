@@ -1,5 +1,6 @@
 import { Route, Routes } from "react-router";
 import ComingSoon from "./components/ComingSoon";
+import { ROUTES } from "./config/routes";
 import DashboardPage from "./features/dashboard/DashboardPage";
 import ProductsPage from "./features/products/ProductsPage";
 import DashboardLayout from "./layout/DashboardLayout";
@@ -9,10 +10,10 @@ export default function App() {
     <Routes>
       <Route element={<DashboardLayout />}>
         {/* DASHBOARD */}
-        <Route path="/" element={<DashboardPage />} />
+        <Route path={ROUTES.dashboard} element={<DashboardPage />} />
 
         {/* PERSEDIAAN */}
-        <Route path="/persediaan/produk" element={<ProductsPage />} />
+        <Route path={ROUTES.products} element={<ProductsPage />} />
 
         {/* Halaman yang belum dibuat */}
         <Route path="*" element={<ComingSoon />} />
