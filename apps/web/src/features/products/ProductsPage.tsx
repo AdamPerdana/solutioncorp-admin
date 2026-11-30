@@ -1,4 +1,6 @@
 import AddOutlined from "@mui/icons-material/AddOutlined";
+import BlockOutlined from "@mui/icons-material/BlockOutlined";
+import CheckCircleOutlined from "@mui/icons-material/CheckCircleOutlined";
 import EditOutlined from "@mui/icons-material/EditOutlined";
 import {
   Alert,
@@ -20,20 +22,31 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { useState } from "react";
+import ConfirmDialog from "../../components/ConfirmDialog";
 import { formatRupiah } from "../../lib/format";
 import { useDebounce } from "../../lib/useDebounce";
-import { getProducts } from "./api";
+import { getProducts, updateProduct } from "./api";
 import ProductFormDialog from "./ProductFormDialog";
 import type { Product, ProductStatus } from "./types";
 
+type Notice = { message: string; severity: "success" | "error" };
+
 export default function ProductsPage() {
+  const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState<ProductStatus>("all");
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Product | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [toggling, setToggling] = useState<Product | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(null);
   const debouncedSearch = useDebounce(search);
 
   const { data, isLoading, isError } = useQuery({
@@ -41,6 +54,25 @@ export default function ProductsPage() {
     queryFn: () =>
       getProducts({ search: debouncedSearch || undefined, status }),
     placeholderData: keepPreviousData,
+  });
+
+  const toggleMutation = useMutation({
+    mutationFn: (product: Product) =>
+      updateProduct(product.id, { isActive: !product.isActive }),
+    onSuccess: (saved) => {
+      queryClient.invalidateQueries({ queryKey: ["products"] });
+      setConfirmOpen(false);
+      setNotice({
+        message: saved.isActive
+          ? `Produk ${saved.name} diaktifkan`
+          : `Produk ${saved.name} dinonaktifkan`,
+        severity: "success",
+      });
+    },
+    onError: () => {
+      setConfirmOpen(false);
+      setNotice({ message: "Gagal mengubah status produk", severity: "error" });
+    },
   });
 
   function openCreate() {
@@ -52,6 +84,13 @@ export default function ProductsPage() {
     setEditing(product);
     setFormOpen(true);
   }
+
+  function openToggle(product: Product) {
+    setToggling(product);
+    setConfirmOpen(true);
+  }
+
+  const willDeactivate = toggling?.isActive ?? false;
 
   let content;
 
@@ -98,6 +137,18 @@ export default function ProductsPage() {
                   <Tooltip title="Edit">
                     <IconButton size="small" onClick={() => openEdit(product)}>
                       <EditOutlined fontSize="small" />
+                    </IconButton>
+                  </Tooltip>
+                  <Tooltip title={product.isActive ? "Nonaktifkan" : "Aktifkan"}>
+                    <IconButton
+                      size="small"
+                      onClick={() => openToggle(product)}
+                    >
+                      {product.isActive ? (
+                        <BlockOutlined fontSize="small" />
+                      ) : (
+                        <CheckCircleOutlined fontSize="small" />
+                      )}
                     </IconButton>
                   </Tooltip>
                 </TableCell>
@@ -166,26 +217,44 @@ export default function ProductsPage() {
         onClose={() => setFormOpen(false)}
         onSaved={(saved) => {
           setFormOpen(false);
-          setNotice(
-            editing
+          setNotice({
+            message: editing
               ? `Produk ${saved.name} berhasil diperbarui`
               : `Produk ${saved.name} berhasil ditambahkan`,
-          );
+            severity: "success",
+          });
         }}
+      />
+
+      <ConfirmDialog
+        open={confirmOpen}
+        title={willDeactivate ? "Nonaktifkan produk?" : "Aktifkan produk?"}
+        message={
+          willDeactivate
+            ? `${toggling?.name} tidak akan muncul di POS, tapi riwayatnya tetap aman.`
+            : `${toggling?.name} akan bisa dijual lagi.`
+        }
+        confirmLabel={willDeactivate ? "Nonaktifkan" : "Aktifkan"}
+        confirmColor={willDeactivate ? "error" : "primary"}
+        loading={toggleMutation.isPending}
+        onConfirm={() => {
+          if (toggling) toggleMutation.mutate(toggling);
+        }}
+        onCancel={() => setConfirmOpen(false)}
       />
 
       <Snackbar
         open={notice !== null}
         autoHideDuration={3000}
         onClose={() => setNotice(null)}
-        anchorOrigin={{ vertical: "top", horizontal: "right" }}
+        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
       >
         <Alert
-          severity="success"
+          severity={notice?.severity}
           variant="filled"
           onClose={() => setNotice(null)}
         >
-          {notice}
+          {notice?.message}
         </Alert>
       </Snackbar>
     </Box>
