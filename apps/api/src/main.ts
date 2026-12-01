@@ -16,7 +16,6 @@ async function bootstrap() {
     }),
   );
 
-  
   if (process.env.NODE_ENV !== "production") {
     const config = new DocumentBuilder()
       .setTitle("Solution Corp Admin API")

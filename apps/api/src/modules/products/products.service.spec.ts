@@ -123,7 +123,12 @@ describe("ProductsService", () => {
 
   // create: SKU baru -> disimpen, SKU kembar -> 409 & ga disimpen
   describe("create", () => {
-    const dto = { sku: "PRD-002", name: "Produk B", defaultPrice: 10000, costPrice: 7000 };
+    const dto = {
+      sku: "PRD-002",
+      name: "Produk B",
+      defaultPrice: 10000,
+      costPrice: 7000,
+    };
 
     it("bikin produk kalau SKU belum dipakai", async () => {
       prismaMock.product.findUnique.mockResolvedValue(null);
@@ -136,7 +141,10 @@ describe("ProductsService", () => {
     });
 
     it("lempar ConflictException kalau SKU kembar", async () => {
-      prismaMock.product.findUnique.mockResolvedValue({ id: 1, sku: "PRD-002" });
+      prismaMock.product.findUnique.mockResolvedValue({
+        id: 1,
+        sku: "PRD-002",
+      });
 
       await expect(service.create(dto)).rejects.toThrow(ConflictException);
       expect(prismaMock.product.create).not.toHaveBeenCalled();
