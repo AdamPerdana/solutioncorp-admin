@@ -3,7 +3,7 @@ export class ProductResponseDto {
   sku: string;
   name: string;
   defaultPrice: number;
-  avgCost: number;
+  costPrice: number;
   stock: number;
   minStock: number;
   isActive: boolean;

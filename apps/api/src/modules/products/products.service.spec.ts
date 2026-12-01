@@ -123,7 +123,7 @@ describe("ProductsService", () => {
 
   // create: SKU baru -> disimpen, SKU kembar -> 409 & ga disimpen
   describe("create", () => {
-    const dto = { sku: "PRD-002", name: "Produk B", defaultPrice: 10000 };
+    const dto = { sku: "PRD-002", name: "Produk B", defaultPrice: 10000, costPrice: 7000 };
 
     it("bikin produk kalau SKU belum dipakai", async () => {
       prismaMock.product.findUnique.mockResolvedValue(null);
