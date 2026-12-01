@@ -73,6 +73,12 @@ export default function ProductFormDialog({
   const isSkuConflict =
     isAxiosError(mutation.error) && mutation.error.response?.status === 409;
 
+  const isValid =
+    form.sku.trim() !== "" &&
+    form.name.trim() !== "" &&
+    form.defaultPrice !== "" &&
+    form.costPrice !== "";
+
   function resetForm() {
     setForm(toForm(product));
     mutation.reset();
@@ -148,7 +154,7 @@ export default function ProductFormDialog({
         <Button
           variant="contained"
           onClick={handleSubmit}
-          disabled={mutation.isPending}
+          disabled={!isValid || mutation.isPending}
         >
           {mutation.isPending ? "Menyimpan..." : "Simpan"}
         </Button>
