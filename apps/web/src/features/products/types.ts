@@ -3,7 +3,7 @@ export type Product = {
   sku: string;
   name: string;
   defaultPrice: number;
-  avgCost: number;
+  costPrice: number;
   stock: number;
   minStock: number;
   isActive: boolean;
@@ -23,6 +23,7 @@ export type CreateProductInput = {
   name: string;
   defaultPrice: number;
   minStock?: number;
+  costPrice: number;
 };
 
 export type UpdateProductInput = Partial<CreateProductInput> & {

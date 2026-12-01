@@ -16,6 +16,13 @@ import {
 import { formatRupiah } from "../../lib/format";
 import type { Product } from "./types";
 
+function formatMargin(price: number, cost: number) {
+  if (price === 0) return "–";
+
+  const margin = Math.round(((price - cost) / price) * 100);
+  return `${margin}%`;
+}
+
 type Props = {
   products: Product[];
   onEdit: (product: Product) => void;
@@ -30,7 +37,9 @@ export default function ProductsTable({ products, onEdit, onToggle }: Props) {
           <TableRow>
             <TableCell>SKU</TableCell>
             <TableCell>Nama</TableCell>
-            <TableCell align="right">Harga</TableCell>
+            <TableCell align="right">Harga Jual</TableCell>
+            <TableCell align="right">Modal</TableCell>
+            <TableCell align="right">Margin</TableCell>
             <TableCell align="right">Stok</TableCell>
             <TableCell align="right">Min. Stok</TableCell>
             <TableCell>Status</TableCell>
@@ -45,6 +54,12 @@ export default function ProductsTable({ products, onEdit, onToggle }: Props) {
               <TableCell>{product.name}</TableCell>
               <TableCell align="right">
                 {formatRupiah(product.defaultPrice)}
+              </TableCell>
+              <TableCell align="right">
+                {formatRupiah(product.costPrice)}
+              </TableCell>
+              <TableCell align="right">
+                {formatMargin(product.defaultPrice, product.costPrice)}
               </TableCell>
               <TableCell align="right">{product.stock}</TableCell>
               <TableCell align="right">{product.minStock}</TableCell>
