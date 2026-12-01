@@ -1,4 +1,11 @@
-import { IsInt, IsNotEmpty, IsOptional, IsString, MaxLength, Min } from "class-validator";
+import {
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  MaxLength,
+  Min,
+} from "class-validator";
 
 export class CreateProductDto {
   @IsString()
@@ -14,6 +21,10 @@ export class CreateProductDto {
   @IsInt()
   @Min(0)
   defaultPrice: number;
+
+  @IsInt()
+  @Min(0)
+  costPrice: number;
 
   @IsOptional()
   @IsInt()

@@ -17,7 +17,7 @@ model Product {
   sku          String   @unique @db.VarChar(50)
   name         String   @db.VarChar(200)
   defaultPrice Int
-  avgCost      Int      @default(0)
+  costPrice    Int      @default(0)
   stock        Int      @default(0)
   minStock     Int      @default(0)
   isActive     Boolean  @default(true)

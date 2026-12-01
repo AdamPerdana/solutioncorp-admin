@@ -26,6 +26,7 @@ const emptyForm = {
   name: "",
   defaultPrice: "",
   minStock: "",
+  costPrice:"",
 };
 
 function toForm(product: Product | null) {
@@ -36,6 +37,7 @@ function toForm(product: Product | null) {
     name: product.name,
     defaultPrice: String(product.defaultPrice),
     minStock: String(product.minStock),
+    costPrice: String(product.costPrice)
   };
 }
 
@@ -71,6 +73,12 @@ export default function ProductFormDialog({
   const isSkuConflict =
     isAxiosError(mutation.error) && mutation.error.response?.status === 409;
 
+  const isValid =
+    form.sku.trim() !== "" &&
+    form.name.trim() !== "" &&
+    form.defaultPrice !== "" &&
+    form.costPrice !== "";
+
   function resetForm() {
     setForm(toForm(product));
     mutation.reset();
@@ -82,6 +90,7 @@ export default function ProductFormDialog({
       name: form.name.trim(),
       defaultPrice: Number(form.defaultPrice),
       minStock: form.minStock === "" ? undefined : Number(form.minStock),
+      costPrice: Number(form.costPrice),
     });
   }
 
@@ -115,12 +124,20 @@ export default function ProductFormDialog({
             onChange={(e) => setForm({ ...form, name: e.target.value })}
           />
           <TextField
-            label="Harga"
+            label="Harga Jual"
             type="number"
             required
             value={form.defaultPrice}
             onChange={(e) => setForm({ ...form, defaultPrice: e.target.value })}
           />
+          <TextField
+            label="Harga Modal"
+            type="number"
+            required
+            value={form.costPrice}
+            onChange={(e) => setForm({ ...form, costPrice: e.target.value })}
+          />
+
           <TextField
             label="Min. Stok"
             type="number"
@@ -137,7 +154,7 @@ export default function ProductFormDialog({
         <Button
           variant="contained"
           onClick={handleSubmit}
-          disabled={mutation.isPending}
+          disabled={!isValid || mutation.isPending}
         >
           {mutation.isPending ? "Menyimpan..." : "Simpan"}
         </Button>
