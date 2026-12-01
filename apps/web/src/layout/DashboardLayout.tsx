@@ -1,5 +1,12 @@
 import { useState } from "react";
-import { AppBar, Box, Drawer, IconButton, Toolbar, Typography } from "@mui/material";
+import {
+  AppBar,
+  Box,
+  Drawer,
+  IconButton,
+  Toolbar,
+  Typography,
+} from "@mui/material";
 import MenuOutlined from "@mui/icons-material/MenuOutlined";
 import { Outlet } from "react-router";
 import Sidebar from "./Sidebar";
@@ -49,7 +56,10 @@ export default function DashboardLayout() {
       </AppBar>
 
       {/* Sidebar */}
-      <Box component="aside" sx={{ width: { md: SIDEBAR_WIDTH }, flexShrink: { md: 0 } }}>
+      <Box
+        component="aside"
+        sx={{ width: { md: SIDEBAR_WIDTH }, flexShrink: { md: 0 } }}
+      >
         {/* HP: muncul saat tombol ☰ diklik */}
         <Drawer
           variant="temporary"
@@ -73,7 +83,10 @@ export default function DashboardLayout() {
       </Box>
 
       {/* Isi halaman */}
-      <Box component="main" sx={{ flexGrow: 1, minWidth: 0, p: { xs: 2, md: 4 } }}>
+      <Box
+        component="main"
+        sx={{ flexGrow: 1, minWidth: 0, p: { xs: 2, md: 4 } }}
+      >
         <Toolbar sx={{ display: { xs: "block", md: "none" } }} />
         <Outlet />
       </Box>

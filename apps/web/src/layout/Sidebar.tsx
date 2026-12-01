@@ -51,31 +51,57 @@ type SidebarProps = {
 
 const menuSections: MenuSection[] = [
   {
-    items: [{ label: "Dashboard", path: ROUTES.dashboard, icon: DashboardOutlined }],
+    items: [
+      { label: "Dashboard", path: ROUTES.dashboard, icon: DashboardOutlined },
+    ],
   },
   {
     title: "PENJUALAN",
     items: [
       { label: "POS", path: ROUTES.pos, icon: PointOfSaleOutlined },
       { label: "Proforma", path: ROUTES.proforma, icon: RequestQuoteOutlined },
-      { label: "Marketplace", path: ROUTES.marketplace, icon: StorefrontOutlined },
-      { label: "Daftar Penjualan", path: ROUTES.sales, icon: ReceiptLongOutlined },
-      { label: "Pengiriman", path: ROUTES.deliveries, icon: LocalShippingOutlined },
+      {
+        label: "Marketplace",
+        path: ROUTES.marketplace,
+        icon: StorefrontOutlined,
+      },
+      {
+        label: "Daftar Penjualan",
+        path: ROUTES.sales,
+        icon: ReceiptLongOutlined,
+      },
+      {
+        label: "Pengiriman",
+        path: ROUTES.deliveries,
+        icon: LocalShippingOutlined,
+      },
     ],
   },
   {
     title: "PERSEDIAAN",
     items: [
-      { label: "Purchase Order", path: ROUTES.purchaseOrders, icon: ShoppingCartOutlined },
+      {
+        label: "Purchase Order",
+        path: ROUTES.purchaseOrders,
+        icon: ShoppingCartOutlined,
+      },
       { label: "Produk", path: ROUTES.products, icon: Inventory2Outlined },
       { label: "Kartu Stok", path: ROUTES.stockCard, icon: ListAltOutlined },
-      { label: "Stock Opname", path: ROUTES.stockOpname, icon: FactCheckOutlined },
+      {
+        label: "Stock Opname",
+        path: ROUTES.stockOpname,
+        icon: FactCheckOutlined,
+      },
     ],
   },
   {
     title: "KEUANGAN",
     items: [
-      { label: "Piutang", path: ROUTES.receivables, icon: AccountBalanceWalletOutlined },
+      {
+        label: "Piutang",
+        path: ROUTES.receivables,
+        icon: AccountBalanceWalletOutlined,
+      },
       { label: "Hutang", path: ROUTES.payables, icon: PaymentsOutlined },
       { label: "Biaya", path: ROUTES.expenses, icon: ReceiptOutlined },
     ],
@@ -90,18 +116,42 @@ const menuSections: MenuSection[] = [
   {
     title: "LAPORAN",
     items: [
-      { label: "Laba Rugi", path: ROUTES.profitLossReport, icon: TrendingUpOutlined },
+      {
+        label: "Laba Rugi",
+        path: ROUTES.profitLossReport,
+        icon: TrendingUpOutlined,
+      },
       { label: "Penjualan", path: ROUTES.salesReport, icon: BarChartOutlined },
-      { label: "Umur Piutang & Hutang", path: ROUTES.agingReport, icon: ScheduleOutlined },
-      { label: "Nilai Persediaan", path: ROUTES.inventoryValueReport, icon: AssessmentOutlined },
+      {
+        label: "Umur Piutang & Hutang",
+        path: ROUTES.agingReport,
+        icon: ScheduleOutlined,
+      },
+      {
+        label: "Nilai Persediaan",
+        path: ROUTES.inventoryValueReport,
+        icon: AssessmentOutlined,
+      },
     ],
   },
   {
     title: "PENGATURAN",
     items: [
-      { label: "Profil Perusahaan", path: ROUTES.companyProfile, icon: BusinessOutlined },
-      { label: "Akun Admin", path: ROUTES.adminAccounts, icon: ManageAccountsOutlined },
-      { label: "Kategori Biaya", path: ROUTES.expenseCategories, icon: CategoryOutlined },
+      {
+        label: "Profil Perusahaan",
+        path: ROUTES.companyProfile,
+        icon: BusinessOutlined,
+      },
+      {
+        label: "Akun Admin",
+        path: ROUTES.adminAccounts,
+        icon: ManageAccountsOutlined,
+      },
+      {
+        label: "Kategori Biaya",
+        path: ROUTES.expenseCategories,
+        icon: CategoryOutlined,
+      },
       { label: "Setup Awal", path: ROUTES.initialSetup, icon: TuneOutlined },
     ],
   },
@@ -170,7 +220,10 @@ export default function Sidebar({ onNavigate }: SidebarProps) {
                 }}
               >
                 <ListItemIcon
-                  sx={{ minWidth: 36, color: active ? "primary.main" : "text.secondary" }}
+                  sx={{
+                    minWidth: 36,
+                    color: active ? "primary.main" : "text.secondary",
+                  }}
                 >
                   <Icon fontSize="small" />
                 </ListItemIcon>

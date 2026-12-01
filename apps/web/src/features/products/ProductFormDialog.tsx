@@ -26,7 +26,7 @@ const emptyForm = {
   name: "",
   defaultPrice: "",
   minStock: "",
-  costPrice:"",
+  costPrice: "",
 };
 
 function toForm(product: Product | null) {
@@ -37,7 +37,7 @@ function toForm(product: Product | null) {
     name: product.name,
     defaultPrice: String(product.defaultPrice),
     minStock: String(product.minStock),
-    costPrice: String(product.costPrice)
+    costPrice: String(product.costPrice),
   };
 }
 
