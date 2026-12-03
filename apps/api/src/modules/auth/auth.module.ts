@@ -3,7 +3,7 @@ import { APP_GUARD } from "@nestjs/core";
 import { JwtModule } from "@nestjs/jwt";
 import { getJwtSecret, getSessionHours } from "./auth.config.js";
 import { AuthController } from "./auth.controller.js";
-import { AuthGuard } from "./auth.guard.js";
+import { AuthGuard } from "./guards/auth.guard.js";
 import { AuthService } from "./auth.service.js";
 
 @Module({

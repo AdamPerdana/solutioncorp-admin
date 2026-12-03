@@ -1,6 +1,6 @@
 import { createParamDecorator, type ExecutionContext } from "@nestjs/common";
 import type { Request } from "express";
-import type { AdminResponseDto } from "./dto/admin-response.dto.js";
+import type { AdminResponseDto } from "../dto/admin-response.dto.js";
 
 // request yang sudah lolos, ada data admin 
 export type AuthenticatedRequest = Request & { admin: AdminResponseDto };

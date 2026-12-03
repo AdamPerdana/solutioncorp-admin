@@ -7,10 +7,10 @@ import {
 import type { Response } from "express";
 import { ACCESS_TOKEN_COOKIE, getSessionHours } from "./auth.config.js";
 import { AuthService } from "./auth.service.js";
-import { CurrentAdmin } from "./current-admin.decorator.js";
+import { CurrentAdmin } from "./decorators/current-admin.decorator.js";
 import { AdminResponseDto } from "./dto/admin-response.dto.js";
 import { LoginDto } from "./dto/login.dto.js";
-import { Public } from "./public.decorator.js";
+import { Public } from "./decorators/public.decorator.js";
 
 // setting cookie, dipake waktu login & logout biar sama persis
 const cookieOptions = {
