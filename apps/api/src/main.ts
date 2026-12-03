@@ -2,10 +2,14 @@ import "dotenv/config";
 import { ValidationPipe } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
+import cookieParser from "cookie-parser";
 import { AppModule } from "./app.module.js";
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
+  // biar server bisa baca cookie 
+  app.use(cookieParser());
 
   // validasi semua input pake DTO
   app.useGlobalPipes(
@@ -16,6 +20,7 @@ async function bootstrap() {
     }),
   );
 
+  // halaman docs cuma nyala di development
   if (process.env.NODE_ENV !== "production") {
     const config = new DocumentBuilder()
       .setTitle("Solution Corp Admin API")
