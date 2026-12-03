@@ -1,5 +1,6 @@
 import {
   Box,
+  Button,
   List,
   ListItemButton,
   ListItemIcon,
@@ -18,6 +19,7 @@ import FactCheckOutlined from "@mui/icons-material/FactCheckOutlined";
 import Inventory2Outlined from "@mui/icons-material/Inventory2Outlined";
 import ListAltOutlined from "@mui/icons-material/ListAltOutlined";
 import LocalShippingOutlined from "@mui/icons-material/LocalShippingOutlined";
+import LogoutOutlined from "@mui/icons-material/LogoutOutlined";
 import ManageAccountsOutlined from "@mui/icons-material/ManageAccountsOutlined";
 import PaymentsOutlined from "@mui/icons-material/PaymentsOutlined";
 import PeopleOutlined from "@mui/icons-material/PeopleOutlined";
@@ -31,8 +33,9 @@ import StorefrontOutlined from "@mui/icons-material/StorefrontOutlined";
 import TrendingUpOutlined from "@mui/icons-material/TrendingUpOutlined";
 import TuneOutlined from "@mui/icons-material/TuneOutlined";
 import WarehouseOutlined from "@mui/icons-material/WarehouseOutlined";
-import { NavLink, useLocation } from "react-router";
+import { NavLink, useLocation, useNavigate } from "react-router";
 import { ROUTES } from "../config/routes";
+import { useLogout, useMe } from "../features/auth/queries";
 
 type MenuItem = {
   label: string;
@@ -166,9 +169,18 @@ function isMenuActive(pathname: string, menuPath: string) {
 
 export default function Sidebar({ onNavigate }: SidebarProps) {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const { data: admin } = useMe();
+  const logoutMutation = useLogout();
+
+  function handleLogout() {
+    logoutMutation.mutate(undefined, {
+      onSuccess: () => navigate(ROUTES.login, { replace: true }),
+    });
+  }
 
   return (
-    <Box>
+    <Box sx={{ display: "flex", flexDirection: "column", height: "100%" }}>
       {/* Logo */}
       <Box sx={{ px: 2.5, py: 2.5, borderBottom: 1, borderColor: "divider" }}>
         <Typography variant="h6" sx={{ fontSize: 16, lineHeight: 1.2 }}>
@@ -180,64 +192,89 @@ export default function Sidebar({ onNavigate }: SidebarProps) {
       </Box>
 
       {/* Menu */}
-      {menuSections.map((section) => (
-        <List
-          key={section.title ?? "utama"}
-          dense
-          sx={{ px: 1.5 }}
-          subheader={
-            section.title ? (
-              <ListSubheader
-                disableSticky
-                sx={{
-                  bgcolor: "transparent",
-                  fontSize: 11,
-                  fontWeight: 600,
-                  letterSpacing: "0.06em",
-                  color: "text.secondary",
-                  lineHeight: "32px",
-                }}
-              >
-                {section.title}
-              </ListSubheader>
-            ) : undefined
-          }
-        >
-          {section.items.map((item) => {
-            const active = isMenuActive(pathname, item.path);
-            const Icon = item.icon;
-
-            return (
-              <ListItemButton
-                key={item.path}
-                component={NavLink}
-                to={item.path}
-                selected={active}
-                onClick={onNavigate}
-                sx={{
-                  borderRadius: 2,
-                  "&.Mui-selected": { bgcolor: "rgba(62,157,217,0.14)" },
-                }}
-              >
-                <ListItemIcon
+      <Box sx={{ flex: 1, overflowY: "auto" }}>
+        {menuSections.map((section) => (
+          <List
+            key={section.title ?? "utama"}
+            dense
+            sx={{ px: 1.5 }}
+            subheader={
+              section.title ? (
+                <ListSubheader
+                  disableSticky
                   sx={{
-                    minWidth: 36,
-                    color: active ? "primary.main" : "text.secondary",
+                    bgcolor: "transparent",
+                    fontSize: 11,
+                    fontWeight: 600,
+                    letterSpacing: "0.06em",
+                    color: "text.secondary",
+                    lineHeight: "32px",
                   }}
                 >
-                  <Icon fontSize="small" />
-                </ListItemIcon>
-                <ListItemText
-                  primary={item.label}
-                  slotProps={{
-                    primary: { sx: { fontWeight: active ? 600 : 400 } },
+                  {section.title}
+                </ListSubheader>
+              ) : undefined
+            }
+          >
+            {section.items.map((item) => {
+              const active = isMenuActive(pathname, item.path);
+              const Icon = item.icon;
+
+              return (
+                <ListItemButton
+                  key={item.path}
+                  component={NavLink}
+                  to={item.path}
+                  selected={active}
+                  onClick={onNavigate}
+                  sx={{
+                    borderRadius: 2,
+                    "&.Mui-selected": { bgcolor: "rgba(62,157,217,0.14)" },
                   }}
-                />
-              </ListItemButton>
-            );
-          })}
-        </List>
-      ))}
+                >
+                  <ListItemIcon
+                    sx={{
+                      minWidth: 36,
+                      color: active ? "primary.main" : "text.secondary",
+                    }}
+                  >
+                    <Icon fontSize="small" />
+                  </ListItemIcon>
+                  <ListItemText
+                    primary={item.label}
+                    slotProps={{
+                      primary: { sx: { fontWeight: active ? 600 : 400 } },
+                    }}
+                  />
+                </ListItemButton>
+              );
+            })}
+          </List>
+        ))}
+      </Box>
+
+      {/* Admin yang login + Logout */}
+      <Box sx={{ px: 2.5, py: 2, borderTop: 1, borderColor: "divider" }}>
+        <Typography variant="body2" sx={{ fontWeight: 600 }} noWrap>
+          {admin?.name}
+        </Typography>
+        <Typography
+          variant="caption"
+          sx={{ color: "text.secondary", display: "block", mb: 1 }}
+          noWrap
+        >
+          @{admin?.username}
+        </Typography>
+        <Button
+          size="small"
+          color="inherit"
+          startIcon={<LogoutOutlined />}
+          onClick={handleLogout}
+          disabled={logoutMutation.isPending}
+        >
+          Logout
+        </Button>
+      </Box>
     </Box>
   );
 }
