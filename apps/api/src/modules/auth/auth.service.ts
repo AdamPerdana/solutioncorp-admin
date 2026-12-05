@@ -11,12 +11,10 @@ export class AuthService {
     private readonly jwt: JwtService,
   ) {}
 
- 
   async login(dto: LoginDto) {
     const username = dto.username.trim().toLowerCase();
     const admin = await this.prisma.admin.findUnique({ where: { username } });
 
-   
     if (!admin || !admin.isActive) {
       throw new UnauthorizedException("Username atau password salah");
     }

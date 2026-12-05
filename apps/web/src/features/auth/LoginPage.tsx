@@ -28,8 +28,7 @@ export default function LoginPage() {
     loginMutation.mutate(
       { username: username.trim(), password },
       {
-        onSuccess: () =>
-          navigate(from ?? ROUTES.dashboard, { replace: true }),
+        onSuccess: () => navigate(from ?? ROUTES.dashboard, { replace: true }),
       },
     );
   }
@@ -75,7 +74,9 @@ export default function LoginPage() {
               type="submit"
               variant="contained"
               size="large"
-              disabled={!username.trim() || !password || loginMutation.isPending}
+              disabled={
+                !username.trim() || !password || loginMutation.isPending
+              }
             >
               {loginMutation.isPending ? "Memproses..." : "Masuk"}
             </Button>
