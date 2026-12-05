@@ -1,18 +1,14 @@
 import {
   IsInt,
-  isNotEmpty,
   IsNotEmpty,
   IsOptional,
-  isString,
   IsString,
-  maxLength,
+  Max,
   MaxLength,
   Min,
-  MinLength,
 } from "class-validator";
 
 export class CreateCustomerDto {
-  
   @IsString()
   @IsNotEmpty()
   @MaxLength(150)
@@ -28,10 +24,9 @@ export class CreateCustomerDto {
   @MaxLength(100)
   address: string;
 
-  @IsInt()
   @IsOptional()
-  @MinLength(0)
-  @MaxLength(30)
-  defaultTermDays? : number;
+  @IsInt()
+  @Min(0)
+  @Max(30)
+  defaultTermDays?: number;
 }
-
