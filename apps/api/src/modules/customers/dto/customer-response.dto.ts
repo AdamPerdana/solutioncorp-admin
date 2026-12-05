@@ -1,4 +1,4 @@
-export class CustomerResponseDto {  
+export class CustomerResponseDto {
   id: number;
   name: string;
   phone: string;

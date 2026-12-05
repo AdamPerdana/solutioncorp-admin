@@ -9,7 +9,6 @@ import {
   Min,
 } from "class-validator";
 
-
 export class QueryCustomerDto {
   @IsOptional()
   @IsString()
