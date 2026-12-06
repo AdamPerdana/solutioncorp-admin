@@ -109,7 +109,12 @@ describe("CustomersService", () => {
 
       const result = await service.findAll({ page: 1, limit: 20 });
 
-      expect(result).toEqual({ data: customers, total: 25, page: 1, limit: 20 });
+      expect(result).toEqual({
+        data: customers,
+        total: 25,
+        page: 1,
+        limit: 20,
+      });
     });
   });
 

@@ -9,7 +9,9 @@ import type {
 } from "./types";
 
 export async function getCustomers(query: CustomerQuery) {
-  const response = await api.get<CustomerListResponse>("/customers", { params: query });
+  const response = await api.get<CustomerListResponse>("/customers", {
+    params: query,
+  });
   return response.data;
 }
 
