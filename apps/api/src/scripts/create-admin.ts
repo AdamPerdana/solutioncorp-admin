@@ -28,7 +28,7 @@ async function main() {
     const existing = await prisma.admin.findUnique({ where: { username } });
     if (existing) throw new Error(`Username "${username}" sudah dipakai`);
 
-    // simpan, password di-hash 
+    // simpan, password di-hash
     const admin = await prisma.admin.create({
       data: {
         username,

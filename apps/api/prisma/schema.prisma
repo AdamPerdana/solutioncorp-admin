@@ -39,3 +39,15 @@ model Admin {
   @@map("admins")
 }
 
+model Customer {
+  id              Int      @id @default(autoincrement())
+  name            String   @db.VarChar(150)
+  phone           String   @db.VarChar(30)
+  address         String   @db.VarChar(100)
+  defaultTermDays Int      @default(0)
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("customers")
+}

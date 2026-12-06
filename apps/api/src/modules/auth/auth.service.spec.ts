@@ -109,7 +109,10 @@ describe("AuthService", () => {
         password: "benar123",
       });
 
-      expect(verifyPassword).toHaveBeenCalledWith("benar123", admin.passwordHash);
+      expect(verifyPassword).toHaveBeenCalledWith(
+        "benar123",
+        admin.passwordHash,
+      );
       expect(jwtMock.signAsync).toHaveBeenCalledWith({ sub: 1 });
       expect(result).toEqual({
         token: "token-palsu",

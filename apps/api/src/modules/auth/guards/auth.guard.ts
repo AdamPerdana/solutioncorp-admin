@@ -51,7 +51,11 @@ export class AuthGuard implements CanActivate {
     }
 
     // simpen data admin buat dipake controller
-    request.admin = { id: admin.id, username: admin.username, name: admin.name };
+    request.admin = {
+      id: admin.id,
+      username: admin.username,
+      name: admin.name,
+    };
     return true;
   }
 }

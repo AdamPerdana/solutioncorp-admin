@@ -5,6 +5,7 @@ import LoginPage from "./features/auth/LoginPage";
 import RequireAuth from "./features/auth/RequireAuth";
 import DashboardPage from "./features/dashboard/DashboardPage";
 import ProductsPage from "./features/products/ProductsPage";
+import CustomersPage from "./features/customers/CustomersPage";
 import DashboardLayout from "./layout/DashboardLayout";
 
 export default function App() {
@@ -21,6 +22,9 @@ export default function App() {
 
           {/* PERSEDIAAN */}
           <Route path={ROUTES.products} element={<ProductsPage />} />
+
+          {/* KONTAK */}
+          <Route path={ROUTES.customers} element={<CustomersPage />} />
 
           {/* Halaman yang belum dibuat */}
           <Route path="*" element={<ComingSoon />} />
