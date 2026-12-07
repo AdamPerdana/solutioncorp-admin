@@ -125,11 +125,9 @@ export default function SupplierFormDialog({
           <TextField
             label="Rekening"
             required
-            helperText="0 = tunai, maksimal 30 hari"
+            helperText="Contoh: BCA 1234567890 a.n. Nama Pemilik"
             value={form.bankAccount}
-            onChange={(e) =>
-              setForm({ ...form, bankAccount: e.target.value })
-            }
+            onChange={(e) => setForm({ ...form, bankAccount: e.target.value })}
           />
         </Stack>
       </DialogContent>
