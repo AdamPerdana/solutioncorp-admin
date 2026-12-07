@@ -37,7 +37,7 @@ export class SuppliersController {
   @Get(":id")
   @ApiOkResponse({ type: SupplierResponseDto })
   @ApiBadRequestResponse({ description: "id bukan angka" })
-  @ApiNotFoundResponse({ description: "supplier tidak ditemukan" })
+  @ApiNotFoundResponse({ description: "Supplier tidak ditemukan" })
   findOne(@Param("id", ParseIntPipe) id: number): Promise<SupplierResponseDto> {
     return this.suppliersService.findOne(id);
   }

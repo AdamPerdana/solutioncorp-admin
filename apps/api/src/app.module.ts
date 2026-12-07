@@ -5,10 +5,16 @@ import { AuthModule } from "./modules/auth/auth.module.js";
 import { ProductsModule } from "./modules/products/products.module.js";
 import { PrismaModule } from "./prisma/prisma.module.js";
 import { CustomersModule } from "./modules/customers/customers.module.js";
-import { SuppliersModule } from './modules/suppliers/suppliers.module.js';
+import { SuppliersModule } from "./modules/suppliers/suppliers.module.js";
 
 @Module({
-  imports: [PrismaModule, AuthModule, ProductsModule, CustomersModule, SuppliersModule],
+  imports: [
+    PrismaModule,
+    AuthModule,
+    ProductsModule,
+    CustomersModule,
+    SuppliersModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })
