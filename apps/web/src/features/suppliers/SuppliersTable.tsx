@@ -16,7 +16,6 @@ import {
 } from "@mui/material";
 import type { Supplier } from "./types";
 
-
 type Props = {
   suppliers: Supplier[];
   total: number;
@@ -46,7 +45,7 @@ export default function SuppliersTable({
             <TableCell>Nama</TableCell>
             <TableCell>Telepon</TableCell>
             <TableCell>Alamat</TableCell>
-            <TableCell align="right">Rekening</TableCell>
+            <TableCell>Rekening</TableCell>
             <TableCell>Status</TableCell>
             <TableCell align="right">Aksi</TableCell>
           </TableRow>
@@ -58,9 +57,7 @@ export default function SuppliersTable({
               <TableCell>{supplier.name}</TableCell>
               <TableCell>{supplier.phone}</TableCell>
               <TableCell>{supplier.address}</TableCell>
-              <TableCell align="right">
-                {supplier.bankAccount}
-              </TableCell>
+              <TableCell>{supplier.bankAccount}</TableCell>
               <TableCell>
                 <Chip
                   label={supplier.isActive ? "Aktif" : "Nonaktif"}
