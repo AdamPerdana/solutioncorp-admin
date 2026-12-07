@@ -7,6 +7,7 @@ import DashboardPage from "./features/dashboard/DashboardPage";
 import ProductsPage from "./features/products/ProductsPage";
 import CustomersPage from "./features/customers/CustomersPage";
 import DashboardLayout from "./layout/DashboardLayout";
+import SuppliersPage from "./features/suppliers/SuppliersPage";
 
 export default function App() {
   return (
@@ -25,6 +26,7 @@ export default function App() {
 
           {/* KONTAK */}
           <Route path={ROUTES.customers} element={<CustomersPage />} />
+          <Route path={ROUTES.suppliers} element={<SuppliersPage />} />
 
           {/* Halaman yang belum dibuat */}
           <Route path="*" element={<ComingSoon />} />
