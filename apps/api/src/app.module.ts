@@ -6,7 +6,7 @@ import { ProductsModule } from "./modules/products/products.module.js";
 import { PrismaModule } from "./prisma/prisma.module.js";
 import { CustomersModule } from "./modules/customers/customers.module.js";
 import { SuppliersModule } from "./modules/suppliers/suppliers.module.js";
-import { PurchaseOrdersModule } from './modules/purchase-orders/purchase-orders.module.js';
+import { PurchaseOrdersModule } from "./modules/purchase-orders/purchase-orders.module.js";
 
 @Module({
   imports: [

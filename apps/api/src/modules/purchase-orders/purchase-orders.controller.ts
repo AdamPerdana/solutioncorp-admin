@@ -1,4 +1,4 @@
-import { Controller } from '@nestjs/common';
+import { Controller } from "@nestjs/common";
 
-@Controller('purchase-orders')
+@Controller("purchase-orders")
 export class PurchaseOrdersController {}
