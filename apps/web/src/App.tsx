@@ -7,6 +7,7 @@ import CustomersPage from "./features/customers/CustomersPage";
 import DashboardPage from "./features/dashboard/DashboardPage";
 import ProductsPage from "./features/products/ProductsPage";
 import PurchaseOrderDetailPage from "./features/purchase-orders/PurchaseOrderDetailPage";
+import PurchaseOrderFormPage from "./features/purchase-orders/PurchaseOrderFormPage";
 import PurchaseOrdersPage from "./features/purchase-orders/PurchaseOrdersPage";
 import SuppliersPage from "./features/suppliers/SuppliersPage";
 import DashboardLayout from "./layout/DashboardLayout";
@@ -27,6 +28,10 @@ export default function App() {
           <Route
             path={ROUTES.purchaseOrders}
             element={<PurchaseOrdersPage />}
+          />
+          <Route
+            path={ROUTES.purchaseOrderNew}
+            element={<PurchaseOrderFormPage />}
           />
           <Route
             path={ROUTES.purchaseOrderDetail}
