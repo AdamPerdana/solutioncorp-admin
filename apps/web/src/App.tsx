@@ -9,6 +9,7 @@ import ProductsPage from "./features/products/ProductsPage";
 import PurchaseOrderDetailPage from "./features/purchase-orders/PurchaseOrderDetailPage";
 import PurchaseOrderFormPage from "./features/purchase-orders/PurchaseOrderFormPage";
 import PurchaseOrdersPage from "./features/purchase-orders/PurchaseOrdersPage";
+import StockCardPage from "./features/stock-movements/StockCardPage";
 import SuppliersPage from "./features/suppliers/SuppliersPage";
 import DashboardLayout from "./layout/DashboardLayout";
 
@@ -38,6 +39,7 @@ export default function App() {
             element={<PurchaseOrderDetailPage />}
           />
           <Route path={ROUTES.products} element={<ProductsPage />} />
+          <Route path={ROUTES.stockCard} element={<StockCardPage />} />
 
           {/* KONTAK */}
           <Route path={ROUTES.customers} element={<CustomersPage />} />
