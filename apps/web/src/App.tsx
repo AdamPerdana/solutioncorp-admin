@@ -3,12 +3,13 @@ import ComingSoon from "./components/ComingSoon";
 import { ROUTES } from "./config/routes";
 import LoginPage from "./features/auth/LoginPage";
 import RequireAuth from "./features/auth/RequireAuth";
+import CustomersPage from "./features/customers/CustomersPage";
 import DashboardPage from "./features/dashboard/DashboardPage";
 import ProductsPage from "./features/products/ProductsPage";
-import CustomersPage from "./features/customers/CustomersPage";
-import DashboardLayout from "./layout/DashboardLayout";
-import SuppliersPage from "./features/suppliers/SuppliersPage";
+import PurchaseOrderDetailPage from "./features/purchase-orders/PurchaseOrderDetailPage";
 import PurchaseOrdersPage from "./features/purchase-orders/PurchaseOrdersPage";
+import SuppliersPage from "./features/suppliers/SuppliersPage";
+import DashboardLayout from "./layout/DashboardLayout";
 
 export default function App() {
   return (
@@ -26,6 +27,10 @@ export default function App() {
           <Route
             path={ROUTES.purchaseOrders}
             element={<PurchaseOrdersPage />}
+          />
+          <Route
+            path={ROUTES.purchaseOrderDetail}
+            element={<PurchaseOrderDetailPage />}
           />
           <Route path={ROUTES.products} element={<ProductsPage />} />
 
