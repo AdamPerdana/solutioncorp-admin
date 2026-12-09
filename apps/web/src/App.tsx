@@ -8,6 +8,7 @@ import ProductsPage from "./features/products/ProductsPage";
 import CustomersPage from "./features/customers/CustomersPage";
 import DashboardLayout from "./layout/DashboardLayout";
 import SuppliersPage from "./features/suppliers/SuppliersPage";
+import PurchaseOrdersPage from "./features/purchase-orders/PurchaseOrdersPage";
 
 export default function App() {
   return (
@@ -22,6 +23,10 @@ export default function App() {
           <Route path={ROUTES.dashboard} element={<DashboardPage />} />
 
           {/* PERSEDIAAN */}
+          <Route
+            path={ROUTES.purchaseOrders}
+            element={<PurchaseOrdersPage />}
+          />
           <Route path={ROUTES.products} element={<ProductsPage />} />
 
           {/* KONTAK */}

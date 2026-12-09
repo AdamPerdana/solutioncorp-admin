@@ -5,3 +5,12 @@ export function formatRupiah(value: number) {
     maximumFractionDigits: 0,
   }).format(value);
 }
+
+export function formatDate(value: string) {
+  return new Intl.DateTimeFormat("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    timeZone: "Asia/Jakarta",
+  }).format(new Date(value));
+}
