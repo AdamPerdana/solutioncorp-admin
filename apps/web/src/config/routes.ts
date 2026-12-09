@@ -11,6 +11,8 @@ export const ROUTES = {
 
   // PERSEDIAAN
   purchaseOrders: "/persediaan/purchase-order",
+  purchaseOrderNew: "/persediaan/purchase-order/baru",
+  purchaseOrderDetail: "/persediaan/purchase-order/:id",
   products: "/persediaan/produk",
   stockCard: "/persediaan/kartu-stok",
   stockOpname: "/persediaan/stock-opname",
@@ -36,3 +38,7 @@ export const ROUTES = {
   expenseCategories: "/pengaturan/kategori-biaya",
   initialSetup: "/pengaturan/setup-awal",
 } as const;
+
+export function purchaseOrderDetailPath(id: number) {
+  return ROUTES.purchaseOrderDetail.replace(":id", String(id));
+}

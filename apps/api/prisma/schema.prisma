@@ -24,6 +24,9 @@ model Product {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
+  purchaseOrderItems PurchaseOrderItem[]
+  stockMovements     StockMovement[]
+
   @@map("products")
 }
 
@@ -35,6 +38,9 @@ model Admin {
   isActive     Boolean  @default(true)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+
+  purchaseOrders PurchaseOrder[]
+  stockMovements StockMovement[]
 
   @@map("admins")
 }
@@ -62,5 +68,87 @@ model Supplier {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
+  purchaseOrders PurchaseOrder[]
+
   @@map("suppliers")
+}
+
+enum PaymentMethod {
+  TUNAI
+  TEMPO
+}
+
+model PurchaseOrder {
+  id     Int    @id @default(autoincrement())
+  number String @unique @db.VarChar(30)
+
+  supplierId   Int
+  supplier     Supplier @relation(fields: [supplierId], references: [id])
+  supplierName String   @db.VarChar(150)
+
+  date          DateTime      @db.Date
+  paymentMethod PaymentMethod @default(TEMPO)
+  paidAt        DateTime?
+  total         Int
+
+  voidedAt   DateTime?
+  voidReason String?   @db.VarChar(255)
+
+  createdById Int
+  createdBy   Admin @relation(fields: [createdById], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  items          PurchaseOrderItem[]
+  stockMovements StockMovement[]
+
+  @@map("purchase_orders")
+}
+
+model PurchaseOrderItem {
+  id Int @id @default(autoincrement())
+
+  purchaseOrderId Int
+  purchaseOrder   PurchaseOrder @relation(fields: [purchaseOrderId], references: [id])
+
+  productId   Int
+  product     Product @relation(fields: [productId], references: [id])
+  productName String  @db.VarChar(200)
+
+  qty      Int
+  price    Int
+  subtotal Int
+
+  @@map("purchase_order_items")
+}
+
+enum StockType {
+  PURCHASE
+  SALE
+  ADJUSTMENT
+  VOID
+}
+
+model StockMovement {
+  id Int @id @default(autoincrement())
+
+  productId Int
+  product   Product @relation(fields: [productId], references: [id])
+
+  type       StockType
+  qty        Int
+  stockAfter Int
+
+  purchaseOrderId Int?
+  purchaseOrder   PurchaseOrder? @relation(fields: [purchaseOrderId], references: [id])
+
+  note String? @db.VarChar(255)
+
+  createdById Int
+  createdBy   Admin @relation(fields: [createdById], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@map("stock_movements")
 }
