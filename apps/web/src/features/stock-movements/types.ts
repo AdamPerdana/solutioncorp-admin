@@ -29,3 +29,27 @@ export type ProductOption = {
   sku: string;
   name: string;
 };
+
+export type OpnameProduct = {
+  id: number;
+  sku: string;
+  name: string;
+  stock: number;
+};
+
+export type CreateStockAdjustmentInput = {
+  note: string;
+  items: { productId: number; physicalStock: number }[];
+};
+
+export type StockAdjustmentResult = {
+  adjustedCount: number;
+  items: {
+    productId: number;
+    sku: string;
+    name: string;
+    stockBefore: number;
+    stockAfter: number;
+    diff: number;
+  }[];
+};
