@@ -1,9 +1,10 @@
 import { Module } from "@nestjs/common";
-import { StockMovementsService } from "./stock-movements.service.js";
+import { StockAdjustmentsController } from "./stock-adjustments.controller.js";
 import { StockMovementsController } from "./stock-movements.controller.js";
+import { StockMovementsService } from "./stock-movements.service.js";
 
 @Module({
   providers: [StockMovementsService],
-  controllers: [StockMovementsController],
+  controllers: [StockMovementsController, StockAdjustmentsController],
 })
 export class StockMovementsModule {}
