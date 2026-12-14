@@ -7,6 +7,7 @@ export const ROUTES = {
   proforma: "/penjualan/proforma",
   marketplace: "/penjualan/marketplace",
   sales: "/penjualan/daftar",
+  salesDetail: "/penjualan/daftar/:id",
   deliveries: "/penjualan/pengiriman",
 
   // PERSEDIAAN
@@ -41,4 +42,8 @@ export const ROUTES = {
 
 export function purchaseOrderDetailPath(id: number) {
   return ROUTES.purchaseOrderDetail.replace(":id", String(id));
+}
+
+export function salesInvoiceDetailPath(id: number) {
+  return ROUTES.salesDetail.replace(":id", String(id));
 }

@@ -1,3 +1,9 @@
+import CheckCircleOutlined from "@mui/icons-material/CheckCircleOutlined";
+import EventOutlined from "@mui/icons-material/EventOutlined";
+import LocalShippingOutlined from "@mui/icons-material/LocalShippingOutlined";
+import PaymentsOutlined from "@mui/icons-material/PaymentsOutlined";
+import ScheduleOutlined from "@mui/icons-material/ScheduleOutlined";
+import WarehouseOutlined from "@mui/icons-material/WarehouseOutlined";
 import {
   Autocomplete,
   Box,
@@ -6,10 +12,12 @@ import {
   ToggleButton,
   ToggleButtonGroup,
   Typography,
+  type SvgIconProps,
 } from "@mui/material";
+import type { ComponentType } from "react";
 import { formatDate } from "../../lib/format";
 import { addDays, type PosFormState } from "./posForm";
-import type { SupplierOption } from "./types";
+import type { Fulfillment, PaymentOption, SupplierOption } from "./types";
 
 type PanelFields = Pick<
   PosFormState,
@@ -28,11 +36,59 @@ type Props = {
   onChange: (patch: Partial<PanelFields>) => void;
 };
 
-const FULFILLMENT_HINT = {
-  WAREHOUSE: "Stok gudang dipotong sekarang",
-  SCHEDULED: "Nomor nota & potong stok saat barang dikirim",
-  DROPSHIP: "Supplier kirim langsung, PO otomatis masuk hutang",
-};
+type Choice<T> = { value: T; label: string; icon: ComponentType<SvgIconProps> };
+
+const FULFILLMENT_CHOICES: Choice<Fulfillment>[] = [
+  { value: "WAREHOUSE", label: "Gudang", icon: WarehouseOutlined },
+  { value: "SCHEDULED", label: "Kirim nanti", icon: EventOutlined },
+  { value: "DROPSHIP", label: "Supplier", icon: LocalShippingOutlined },
+];
+
+const PAYMENT_CHOICES: Choice<PaymentOption>[] = [
+  { value: "PAID", label: "Lunas", icon: CheckCircleOutlined },
+  { value: "ON_DELIVERY", label: "COD", icon: PaymentsOutlined },
+  { value: "TERM", label: "Tempo", icon: ScheduleOutlined },
+];
+
+// 3 tombol sama tinggi, ikon di atas teks
+function ChoiceGroup<T extends string>({
+  label,
+  choices,
+  value,
+  onChange,
+}: {
+  label: string;
+  choices: Choice<T>[];
+  value: T;
+  onChange: (value: T) => void;
+}) {
+  return (
+    <Box>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 0.75 }}>
+        {label}
+      </Typography>
+      <ToggleButtonGroup
+        value={value}
+        exclusive
+        fullWidth
+        onChange={(_, selected: T | null) => {
+          if (selected) onChange(selected);
+        }}
+      >
+        {choices.map((choice) => (
+          <ToggleButton
+            key={choice.value}
+            value={choice.value}
+            sx={{ flexDirection: "column", gap: 0.5, height: 64 }}
+          >
+            <choice.icon fontSize="small" />
+            {choice.label}
+          </ToggleButton>
+        ))}
+      </ToggleButtonGroup>
+    </Box>
+  );
+}
 
 export default function PosInvoicePanel({ value, suppliers, onChange }: Props) {
   const supplier = suppliers.find((s) => s.id === value.supplierId) ?? null;
@@ -51,27 +107,12 @@ export default function PosInvoicePanel({ value, suppliers, onChange }: Props) {
         slotProps={{ inputLabel: { shrink: true } }}
       />
 
-      <Box>
-        <Typography variant="subtitle2" gutterBottom>
-          Pengiriman
-        </Typography>
-        <ToggleButtonGroup
-          value={value.fulfillment}
-          exclusive
-          fullWidth
-          size="small"
-          onChange={(_, fulfillment) => {
-            if (fulfillment) onChange({ fulfillment });
-          }}
-        >
-          <ToggleButton value="WAREHOUSE">Dari gudang</ToggleButton>
-          <ToggleButton value="SCHEDULED">Kirim nanti</ToggleButton>
-          <ToggleButton value="DROPSHIP">Dropship</ToggleButton>
-        </ToggleButtonGroup>
-        <Typography variant="caption" color="text.secondary">
-          {FULFILLMENT_HINT[value.fulfillment]}
-        </Typography>
-      </Box>
+      <ChoiceGroup
+        label="Dikirim dari"
+        choices={FULFILLMENT_CHOICES}
+        value={value.fulfillment}
+        onChange={(fulfillment) => onChange({ fulfillment })}
+      />
 
       {value.fulfillment === "DROPSHIP" && (
         <Autocomplete
@@ -88,34 +129,12 @@ export default function PosInvoicePanel({ value, suppliers, onChange }: Props) {
         />
       )}
 
-      <TextField
-        label="Alamat kirim"
-        placeholder="Kosongkan kalau sama seperti biasa"
-        multiline
-        minRows={2}
-        value={value.shippingAddress}
-        onChange={(e) => onChange({ shippingAddress: e.target.value })}
-        slotProps={{ htmlInput: { maxLength: 255 } }}
+      <ChoiceGroup
+        label="Pembayaran"
+        choices={PAYMENT_CHOICES}
+        value={value.paymentOption}
+        onChange={(paymentOption) => onChange({ paymentOption })}
       />
-
-      <Box>
-        <Typography variant="subtitle2" gutterBottom>
-          Pembayaran
-        </Typography>
-        <ToggleButtonGroup
-          value={value.paymentOption}
-          exclusive
-          fullWidth
-          size="small"
-          onChange={(_, paymentOption) => {
-            if (paymentOption) onChange({ paymentOption });
-          }}
-        >
-          <ToggleButton value="PAID">Lunas</ToggleButton>
-          <ToggleButton value="ON_DELIVERY">Bayar saat sampai</ToggleButton>
-          <ToggleButton value="TERM">Tempo</ToggleButton>
-        </ToggleButtonGroup>
-      </Box>
 
       {value.paymentOption === "TERM" && (
         <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
@@ -147,11 +166,23 @@ export default function PosInvoicePanel({ value, suppliers, onChange }: Props) {
       )}
 
       <TextField
+        label="Alamat kirim (opsional)"
+        placeholder="Kosongkan kalau alamat biasa"
+        multiline
+        minRows={2}
+        value={value.shippingAddress}
+        onChange={(e) => onChange({ shippingAddress: e.target.value })}
+        slotProps={{ htmlInput: { maxLength: 255 } }}
+      />
+
+      <TextField
         label="Ongkir"
         type="number"
+        placeholder="0"
         value={value.shippingCost}
         onChange={(e) => onChange({ shippingCost: e.target.value })}
         slotProps={{
+          inputLabel: { shrink: true },
           htmlInput: { min: 0 },
           input: {
             startAdornment: (

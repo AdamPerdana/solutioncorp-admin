@@ -4,11 +4,6 @@ import {
   Box,
   IconButton,
   InputAdornment,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableRow,
   TextField,
   Typography,
 } from "@mui/material";
@@ -28,6 +23,22 @@ type Props = {
 };
 
 const PRICE_LABEL = { last: "Harga terakhir", default: "Harga default" };
+
+// HP: produk + hapus di atas, qty & harga di bawah, subtotal paling bawah
+// layar lebar: semua sebaris kayak tabel
+const ROW_GRID = {
+  display: "grid",
+  gap: 1.5,
+  alignItems: "start",
+  gridTemplateColumns: {
+    xs: "100px minmax(0, 1fr) 48px",
+    md: "minmax(0, 1fr) 100px 170px 120px 48px",
+  },
+  gridTemplateAreas: {
+    xs: `"product product remove" "qty price price" "subtotal subtotal subtotal"`,
+    md: `"product qty price subtotal remove"`,
+  },
+};
 
 export default function PosCart({
   rows,
@@ -108,31 +119,30 @@ export default function PosCart({
         )}
       />
 
-      <Table size="small" sx={{ mt: 2 }}>
-        <TableHead>
-          <TableRow>
-            <TableCell>Produk</TableCell>
-            <TableCell align="right" sx={{ width: 100 }}>
-              Qty
-            </TableCell>
-            <TableCell align="right" sx={{ width: 170 }}>
-              Harga
-            </TableCell>
-            <TableCell align="right">Subtotal</TableCell>
-            <TableCell sx={{ width: 48 }} />
-          </TableRow>
-        </TableHead>
-
-        <TableBody>
-          {rows.length === 0 && (
-            <TableRow>
-              <TableCell colSpan={5} align="center" sx={{ py: 4 }}>
-                <Typography color="text.secondary">
-                  Keranjang masih kosong
-                </Typography>
-              </TableCell>
-            </TableRow>
-          )}
+      {rows.length === 0 ? (
+        <Typography color="text.secondary" align="center" sx={{ py: 4 }}>
+          Keranjang masih kosong
+        </Typography>
+      ) : (
+        <Box sx={{ mt: 2 }}>
+          {/* judul kolom cuma di layar lebar */}
+          <Box
+            sx={{
+              ...ROW_GRID,
+              display: { xs: "none", md: "grid" },
+              color: "text.secondary",
+              typography: "body2",
+              pb: 1,
+              borderBottom: 1,
+              borderColor: "divider",
+            }}
+          >
+            <span>Produk</span>
+            <span>Qty</span>
+            <span>Harga</span>
+            <Box sx={{ textAlign: "right" }}>Subtotal</Box>
+            <span />
+          </Box>
 
           {rows.map((row) => {
             const qty = Number(row.qty);
@@ -141,8 +151,16 @@ export default function PosCart({
             const belowCost = row.price !== "" && price < row.product.costPrice;
 
             return (
-              <TableRow key={row.product.id}>
-                <TableCell>
+              <Box
+                key={row.product.id}
+                sx={{
+                  ...ROW_GRID,
+                  py: 1.5,
+                  borderBottom: 1,
+                  borderColor: "divider",
+                }}
+              >
+                <Box sx={{ gridArea: "product" }}>
                   <Typography>{row.product.name}</Typography>
                   <Typography variant="body2" color="text.secondary">
                     {row.product.sku} · stok {row.product.stock}
@@ -157,59 +175,60 @@ export default function PosCart({
                       Di bawah modal ({formatRupiah(row.product.costPrice)})
                     </Typography>
                   )}
-                </TableCell>
+                </Box>
 
-                <TableCell align="right">
-                  <TextField
-                    type="number"
-                    size="small"
-                    value={row.qty}
-                    error={stockShort || row.qty === "" || qty < 1}
-                    onChange={(e) =>
-                      updateRow(row.product.id, { qty: e.target.value })
-                    }
-                    slotProps={{ htmlInput: { min: 1 } }}
-                  />
-                </TableCell>
+                <TextField
+                  sx={{ gridArea: "qty" }}
+                  label="Qty"
+                  type="number"
+                  size="small"
+                  value={row.qty}
+                  error={stockShort || row.qty === "" || qty < 1}
+                  onChange={(e) =>
+                    updateRow(row.product.id, { qty: e.target.value })
+                  }
+                  slotProps={{ htmlInput: { min: 1 } }}
+                />
 
-                <TableCell align="right">
-                  <TextField
-                    type="number"
-                    size="small"
-                    value={row.price}
-                    error={row.price === ""}
-                    onChange={(e) =>
-                      updateRow(row.product.id, { price: e.target.value })
-                    }
-                    helperText={PRICE_LABEL[row.priceSource]}
-                    slotProps={{
-                      htmlInput: { min: 0 },
-                      input: {
-                        startAdornment: (
-                          <InputAdornment position="start">Rp</InputAdornment>
-                        ),
-                      },
-                    }}
-                  />
-                </TableCell>
+                <TextField
+                  sx={{ gridArea: "price" }}
+                  label="Harga"
+                  type="number"
+                  size="small"
+                  value={row.price}
+                  error={row.price === ""}
+                  onChange={(e) =>
+                    updateRow(row.product.id, { price: e.target.value })
+                  }
+                  helperText={PRICE_LABEL[row.priceSource]}
+                  slotProps={{
+                    htmlInput: { min: 0 },
+                    input: {
+                      startAdornment: (
+                        <InputAdornment position="start">Rp</InputAdornment>
+                      ),
+                    },
+                  }}
+                />
 
-                <TableCell align="right">
+                <Typography
+                  sx={{ gridArea: "subtotal", textAlign: "right", pt: 1 }}
+                >
                   {formatRupiah(rowSubtotal(row))}
-                </TableCell>
+                </Typography>
 
-                <TableCell>
-                  <IconButton
-                    aria-label="Hapus"
-                    onClick={() => removeRow(row.product.id)}
-                  >
-                    <DeleteOutlined />
-                  </IconButton>
-                </TableCell>
-              </TableRow>
+                <IconButton
+                  sx={{ gridArea: "remove", alignSelf: "start" }}
+                  aria-label="Hapus"
+                  onClick={() => removeRow(row.product.id)}
+                >
+                  <DeleteOutlined />
+                </IconButton>
+              </Box>
             );
           })}
-        </TableBody>
-      </Table>
+        </Box>
+      )}
 
       <Box sx={{ mt: 2, ml: "auto", maxWidth: 280 }}>
         <TotalLine label="Subtotal" value={subtotal} />

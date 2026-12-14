@@ -9,6 +9,7 @@ import ProductsPage from "./features/products/ProductsPage";
 import PurchaseOrderDetailPage from "./features/purchase-orders/PurchaseOrderDetailPage";
 import PurchaseOrderFormPage from "./features/purchase-orders/PurchaseOrderFormPage";
 import PurchaseOrdersPage from "./features/purchase-orders/PurchaseOrdersPage";
+import PosPage from "./features/sales-invoices/PosPage";
 import StockCardPage from "./features/stock-movements/StockCardPage";
 import StockOpnamePage from "./features/stock-movements/StockOpnamePage";
 import SuppliersPage from "./features/suppliers/SuppliersPage";
@@ -25,6 +26,9 @@ export default function App() {
         <Route element={<DashboardLayout />}>
           {/* DASHBOARD */}
           <Route path={ROUTES.dashboard} element={<DashboardPage />} />
+
+          {/* PENJUALAN */}
+          <Route path={ROUTES.pos} element={<PosPage />} />
 
           {/* PERSEDIAAN */}
           <Route
