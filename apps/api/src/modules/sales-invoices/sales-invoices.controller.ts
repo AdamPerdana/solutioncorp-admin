@@ -51,7 +51,9 @@ export class SalesInvoicesController {
   @Post()
   @ApiCreatedResponse({ type: SalesInvoiceDetailResponseDto })
   @ApiBadRequestResponse({ description: "Data tidak valid / nonaktif" })
-  @ApiNotFoundResponse({ description: "Customer, supplier, atau produk tidak ditemukan" })
+  @ApiNotFoundResponse({
+    description: "Customer, supplier, atau produk tidak ditemukan",
+  })
   @ApiConflictResponse({ description: "Stok tidak cukup" })
   create(
     @Body() dto: CreateSalesInvoiceDto,
@@ -65,7 +67,9 @@ export class SalesInvoicesController {
   @HttpCode(200)
   @ApiOkResponse({ type: SalesInvoiceDetailResponseDto })
   @ApiNotFoundResponse({ description: "Invoice tidak ditemukan" })
-  @ApiConflictResponse({ description: "Sudah terkirim / batal / stok tidak cukup" })
+  @ApiConflictResponse({
+    description: "Sudah terkirim / batal / stok tidak cukup",
+  })
   deliver(
     @Param("id", ParseIntPipe) id: number,
     @Body() dto: DeliverSalesInvoiceDto,
