@@ -130,16 +130,19 @@ describe("PublicInvoicesService", () => {
       });
     });
 
-    it("lunas lebih dari 3 hari lalu → GoneException + kontak perusahaan", async () => {
+    it("lunas lebih dari 3 hari lalu → GoneException + nomor invoice & kontak", async () => {
       prismaMock.salesInvoice.findUnique.mockResolvedValue({
         ...invoice,
         paidAt: new Date("2026-12-17T09:00:00Z"),
       });
 
-      await expect(service.findByToken("abc")).rejects.toThrow(GoneException);
-      await expect(service.findByToken("abc")).rejects.toThrow(
-        "PT Contoh Indonesia (0800000000)",
-      );
+      const error = await service.findByToken("abc").catch((e) => e);
+
+      expect(error).toBeInstanceOf(GoneException);
+      expect(error.getResponse()).toMatchObject({
+        invoiceNumber: "INV/20261214/161014",
+        company: { name: "PT Contoh Indonesia", phone: "0800000000" },
+      });
     });
 
     it("PDF juga ikut ditutup", async () => {

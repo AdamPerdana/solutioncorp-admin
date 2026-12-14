@@ -23,6 +23,7 @@ export class PublicInvoiceResponseDto {
   dueDate: Date;
   paidAt: Date | null;
   voidedAt: Date | null;
+  linkExpiresAt: Date | null;
   paymentMethod: "TUNAI" | "TEMPO";
   customerName: string;
   customerAddress: string | null;

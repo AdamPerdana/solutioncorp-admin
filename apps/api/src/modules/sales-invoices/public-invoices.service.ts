@@ -30,7 +30,7 @@ export class PublicInvoicesService {
     }
 
     const company = await this.companyProfileService.getOrFail();
-    this.assertLinkActive(invoice.paidAt, company);
+    this.assertLinkActive(invoice.paidAt, invoice.number, company);
 
     // filter field yang ga perlu, supaya ga bocor
     return {
@@ -39,6 +39,7 @@ export class PublicInvoicesService {
       dueDate: invoice.dueDate,
       paidAt: invoice.paidAt,
       voidedAt: invoice.voidedAt,
+      linkExpiresAt: this.linkExpiresAt(invoice.paidAt),
       paymentMethod: invoice.paymentMethod,
       customerName: invoice.customerName,
       customerAddress:
@@ -76,23 +77,32 @@ export class PublicInvoicesService {
     }
 
     const company = await this.companyProfileService.getOrFail();
-    this.assertLinkActive(invoice.paidAt, company);
+    this.assertLinkActive(invoice.paidAt, invoice.number, company);
 
     return this.salesInvoicePdfService.invoice(invoice.id);
   }
 
-  // lewat 3 hari setelah lunas → 410
+  // belum lunas = ga ada batas
+  private linkExpiresAt(paidAt: Date | null) {
+    if (!paidAt) return null;
+    return new Date(paidAt.getTime() + LINK_DAYS_AFTER_PAID * DAY_MS);
+  }
+
+  // lewat batas → 410 + data buat tombol "Minta salinan invoice"
   private assertLinkActive(
     paidAt: Date | null,
+    invoiceNumber: string,
     company: { name: string; phone: string },
   ) {
-    if (!paidAt) return;
+    const expiresAt = this.linkExpiresAt(paidAt);
+    if (!expiresAt || Date.now() <= expiresAt.getTime()) return;
 
-    const closesAt = paidAt.getTime() + LINK_DAYS_AFTER_PAID * DAY_MS;
-    if (Date.now() > closesAt) {
-      throw new GoneException(
-        `Link invoice ini sudah tidak berlaku. Silakan hubungi ${company.name} (${company.phone}) untuk meminta salinan invoice.`,
-      );
-    }
+    throw new GoneException({
+      statusCode: 410,
+      error: "Gone",
+      message: `Link invoice ${invoiceNumber} sudah tidak berlaku. Silakan hubungi kami untuk meminta salinan invoice.`,
+      invoiceNumber,
+      company: { name: company.name, phone: company.phone },
+    });
   }
 }
