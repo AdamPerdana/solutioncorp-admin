@@ -1,4 +1,4 @@
-import { NotFoundException } from "@nestjs/common";
+import { NotFoundException, GoneException } from "@nestjs/common";
 import { Test, TestingModule } from "@nestjs/testing";
 import { PrismaService } from "../../prisma/prisma.service.js";
 import { CompanyProfileService } from "../company-profile/company-profile.service.js";
@@ -55,6 +55,10 @@ describe("PublicInvoicesService", () => {
     ],
   };
 
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   beforeEach(async () => {
     vi.resetAllMocks();
 
@@ -107,6 +111,49 @@ describe("PublicInvoicesService", () => {
     });
   });
 
+  // link ditutup 3 hari setelah lunas
+  describe("link setelah lunas", () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date("2026-12-20T10:00:00Z"));
+      companyProfileMock.getOrFail.mockResolvedValue(company);
+    });
+
+    it("lunas 2 hari lalu → masih bisa dibuka", async () => {
+      prismaMock.salesInvoice.findUnique.mockResolvedValue({
+        ...invoice,
+        paidAt: new Date("2026-12-18T10:00:00Z"),
+      });
+
+      await expect(service.findByToken("abc")).resolves.toMatchObject({
+        number: invoice.number,
+      });
+    });
+
+    it("lunas lebih dari 3 hari lalu → GoneException + kontak perusahaan", async () => {
+      prismaMock.salesInvoice.findUnique.mockResolvedValue({
+        ...invoice,
+        paidAt: new Date("2026-12-17T09:00:00Z"),
+      });
+
+      await expect(service.findByToken("abc")).rejects.toThrow(GoneException);
+      await expect(service.findByToken("abc")).rejects.toThrow(
+        "PT Contoh Indonesia (0800000000)",
+      );
+    });
+
+    it("PDF juga ikut ditutup", async () => {
+      prismaMock.salesInvoice.findUnique.mockResolvedValue({
+        id: 50,
+        number: invoice.number,
+        paidAt: new Date("2026-12-01T10:00:00Z"),
+      });
+
+      await expect(service.pdf("abc")).rejects.toThrow(GoneException);
+      expect(pdfServiceMock.invoice).not.toHaveBeenCalled();
+    });
+  });
+
   describe("pdf", () => {
     it("token salah → NotFoundException, PDF ga dibuat", async () => {
       prismaMock.salesInvoice.findUnique.mockResolvedValue(null);
@@ -120,7 +167,9 @@ describe("PublicInvoicesService", () => {
       prismaMock.salesInvoice.findUnique.mockResolvedValue({
         id: 50,
         number: "INV/20261214/161014",
+        paidAt: null,
       });
+      companyProfileMock.getOrFail.mockResolvedValue(company);
       pdfServiceMock.invoice.mockResolvedValue(file);
 
       await expect(service.pdf("abc")).resolves.toBe(file);
