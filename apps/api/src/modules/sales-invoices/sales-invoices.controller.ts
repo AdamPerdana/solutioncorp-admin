@@ -14,7 +14,9 @@ import {
   ApiCreatedResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
+  ApiProduces,
 } from "@nestjs/swagger";
+import { pdfFile } from "../../lib/pdf.js";
 import { CurrentAdmin } from "../auth/decorators/current-admin.decorator.js";
 import type { AdminResponseDto } from "../auth/dto/admin-response.dto.js";
 import { CreateSalesInvoiceDto } from "./dto/create-sales-invoice.dto.js";
@@ -23,11 +25,15 @@ import { QuerySalesInvoiceDto } from "./dto/query-sales-invoice.dto.js";
 import { SalesInvoiceListResponseDto } from "./dto/sales-invoice-list-response.dto.js";
 import { SalesInvoiceDetailResponseDto } from "./dto/sales-invoice-response.dto.js";
 import { VoidSalesInvoiceDto } from "./dto/void-sales-invoice.dto.js";
+import { SalesInvoicePdfService } from "./sales-invoice-pdf.service.js";
 import { SalesInvoicesService } from "./sales-invoices.service.js";
 
 @Controller("sales-invoices")
 export class SalesInvoicesController {
-  constructor(private readonly salesInvoicesService: SalesInvoicesService) {}
+  constructor(
+    private readonly salesInvoicesService: SalesInvoicesService,
+    private readonly salesInvoicePdfService: SalesInvoicePdfService,
+  ) {}
 
   @Get()
   @ApiOkResponse({ type: SalesInvoiceListResponseDto })
@@ -45,6 +51,33 @@ export class SalesInvoicesController {
     @Param("id", ParseIntPipe) id: number,
   ): Promise<SalesInvoiceDetailResponseDto> {
     return this.salesInvoicesService.findOne(id);
+  }
+
+  // GET /sales-invoices/1/pdf → dibuka di tab browser
+  @Get(":id/pdf")
+  @ApiProduces("application/pdf")
+  @ApiOkResponse({ description: "File PDF invoice" })
+  @ApiNotFoundResponse({ description: "Invoice tidak ditemukan" })
+  @ApiConflictResponse({
+    description: "Belum punya nomor / profil belum diisi",
+  })
+  async invoicePdf(@Param("id", ParseIntPipe) id: number) {
+    const { buffer, fileName } = await this.salesInvoicePdfService.invoice(id);
+    return pdfFile(buffer, fileName);
+  }
+
+  // GET /sales-invoices/1/delivery-note → surat jalan
+  @Get(":id/delivery-note")
+  @ApiProduces("application/pdf")
+  @ApiOkResponse({ description: "File PDF surat jalan" })
+  @ApiNotFoundResponse({ description: "Invoice tidak ditemukan" })
+  @ApiConflictResponse({
+    description: "Belum punya nomor / profil belum diisi",
+  })
+  async deliveryNotePdf(@Param("id", ParseIntPipe) id: number) {
+    const { buffer, fileName } =
+      await this.salesInvoicePdfService.deliveryNote(id);
+    return pdfFile(buffer, fileName);
   }
 
   // simpan penjualan dari POS
