@@ -5,6 +5,7 @@ import {
   ApiProduces,
   ApiQuery,
 } from "@nestjs/swagger";
+import { Throttle } from "@nestjs/throttler";
 import { pdfFile } from "../../lib/pdf.js";
 import { Public } from "../auth/decorators/public.decorator.js";
 import { PublicInvoiceResponseDto } from "./dto/public-invoice-response.dto.js";
@@ -12,6 +13,7 @@ import { PublicInvoicesService } from "./public-invoices.service.js";
 
 // dibuka customer lewat link , tanpa login
 @Public()
+@Throttle({ default: { limit: 10, ttl: 60_000 } })
 @Controller("public/invoices")
 export class PublicInvoicesController {
   constructor(private readonly publicInvoicesService: PublicInvoicesService) {}

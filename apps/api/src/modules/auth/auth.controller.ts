@@ -4,6 +4,7 @@ import {
   ApiOkResponse,
   ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
+import { Throttle } from "@nestjs/throttler";
 import type { Response } from "express";
 import { ACCESS_TOKEN_COOKIE, getSessionHours } from "./auth.config.js";
 import { AuthService } from "./auth.service.js";
@@ -26,6 +27,8 @@ export class AuthController {
 
   // POST /auth/login -> cek akun, simpan tiket di cookie
   @Public()
+  // 3 percobaan per 30 menit per IP
+  @Throttle({ default: { limit: 3, ttl: 30 * 60_000 } })
   @Post("login")
   @HttpCode(200)
   @ApiOkResponse({ type: AdminResponseDto })
