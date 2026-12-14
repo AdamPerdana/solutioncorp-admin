@@ -11,6 +11,7 @@ import PurchaseOrderFormPage from "./features/purchase-orders/PurchaseOrderFormP
 import PurchaseOrdersPage from "./features/purchase-orders/PurchaseOrdersPage";
 import PosPage from "./features/sales-invoices/PosPage";
 import SalesInvoiceDetailPage from "./features/sales-invoices/SalesInvoiceDetailPage";
+import SalesInvoicesPage from "./features/sales-invoices/SalesInvoicesPage";
 import StockCardPage from "./features/stock-movements/StockCardPage";
 import StockOpnamePage from "./features/stock-movements/StockOpnamePage";
 import SuppliersPage from "./features/suppliers/SuppliersPage";
@@ -30,6 +31,7 @@ export default function App() {
 
           {/* PENJUALAN */}
           <Route path={ROUTES.pos} element={<PosPage />} />
+          <Route path={ROUTES.sales} element={<SalesInvoicesPage />} />
           <Route
             path={ROUTES.salesDetail}
             element={<SalesInvoiceDetailPage />}
