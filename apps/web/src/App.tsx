@@ -16,6 +16,7 @@ import StockCardPage from "./features/stock-movements/StockCardPage";
 import StockOpnamePage from "./features/stock-movements/StockOpnamePage";
 import SuppliersPage from "./features/suppliers/SuppliersPage";
 import DashboardLayout from "./layout/DashboardLayout";
+import CompanyProfilePage from "./features/company-profile/CompanyProfilePage";
 
 export default function App() {
   return (
@@ -57,6 +58,12 @@ export default function App() {
           {/* KONTAK */}
           <Route path={ROUTES.customers} element={<CustomersPage />} />
           <Route path={ROUTES.suppliers} element={<SuppliersPage />} />
+
+          {/* PENGATURAN */}
+          <Route
+            path={ROUTES.companyProfile}
+            element={<CompanyProfilePage />}
+          />
 
           {/* Halaman yang belum dibuat */}
           <Route path="*" element={<ComingSoon />} />
