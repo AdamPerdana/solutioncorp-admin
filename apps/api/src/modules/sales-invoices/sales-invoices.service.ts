@@ -14,6 +14,7 @@ import {
 } from "./dto/create-sales-invoice.dto.js";
 import { DeliverSalesInvoiceDto } from "./dto/deliver-sales-invoice.dto.js";
 import { QuerySalesInvoiceDto } from "./dto/query-sales-invoice.dto.js";
+import { assertAmountFits } from "../../lib/money.js";
 
 type InvoiceItemDraft = {
   productId: number;
@@ -148,6 +149,13 @@ export class SalesInvoicesService {
 
     const subtotal = items.reduce((sum, item) => sum + item.subtotal, 0);
     const total = subtotal + dto.shippingCost;
+    assertAmountFits(total);
+    if (supplier) {
+      assertAmountFits(
+        items.reduce((sum, item) => sum + item.qty * item.costPrice!, 0),
+        "Total PO dropship",
+      );
+    }
 
     const now = new Date();
     const date = new Date(dto.date);

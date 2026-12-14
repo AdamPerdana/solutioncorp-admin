@@ -9,6 +9,7 @@ import { formatDocumentNumber } from "../../lib/document-number.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
 import { CreatePurchaseOrderDto } from "./dto/create-purchase-order.dto.js";
 import { QueryPurchaseOrderDto } from "./dto/query-purchase-order.dto.js";
+import { assertAmountFits } from "../../lib/money.js";
 
 @Injectable()
 export class PurchaseOrdersService {
@@ -102,6 +103,7 @@ export class PurchaseOrdersService {
       subtotal: item.qty * item.price,
     }));
     const total = items.reduce((sum, item) => sum + item.subtotal, 0);
+    assertAmountFits(total, "Total PO");
     const now = new Date();
     const paidAt = dto.paymentMethod === "TUNAI" ? now : null;
 
