@@ -15,6 +15,7 @@ describe("CustomersService", () => {
       create: vi.fn(),
       update: vi.fn(),
     },
+    customerPrice: { findMany: vi.fn() },
   };
 
   // sebelum tiap tes: reset mock, rakit service pake prisma mock
@@ -136,6 +137,30 @@ describe("CustomersService", () => {
       prismaMock.customer.findUnique.mockResolvedValue(null);
 
       await expect(service.findOne(99)).rejects.toThrow(NotFoundException);
+    });
+  });
+
+  // findPrices: 404 kalau customer ga ada, kalau ada ambil harga terakhirnya
+  describe("findPrices", () => {
+    it("lempar NotFoundException kalau customer ga ada", async () => {
+      prismaMock.customer.findUnique.mockResolvedValue(null);
+
+      await expect(service.findPrices(99)).rejects.toThrow(NotFoundException);
+      expect(prismaMock.customerPrice.findMany).not.toHaveBeenCalled();
+    });
+
+    it("balikin harga terakhir milik customer itu", async () => {
+      const prices = [{ productId: 1, lastPrice: 5250, updatedAt: new Date() }];
+      prismaMock.customer.findUnique.mockResolvedValue({ id: 1 });
+      prismaMock.customerPrice.findMany.mockResolvedValue(prices);
+
+      const result = await service.findPrices(1);
+
+      expect(result).toEqual(prices);
+      expect(prismaMock.customerPrice.findMany).toHaveBeenCalledWith({
+        where: { customerId: 1 },
+        select: { productId: true, lastPrice: true, updatedAt: true },
+      });
     });
   });
 
