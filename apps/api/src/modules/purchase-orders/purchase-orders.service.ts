@@ -9,12 +9,13 @@ import { formatDocumentNumber } from "../../lib/document-number.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
 import { CreatePurchaseOrderDto } from "./dto/create-purchase-order.dto.js";
 import { QueryPurchaseOrderDto } from "./dto/query-purchase-order.dto.js";
+import { assertAmountFits } from "../../lib/money.js";
 
 @Injectable()
 export class PurchaseOrdersService {
   constructor(private readonly prisma: PrismaService) {}
 
-  // daftar PO terbaru di atas, bisa cari nomor/supplier & filter status
+  // daftar PO terbaru di atas, cari nomor/supplier & filter status
   async findAll(query: QueryPurchaseOrderDto) {
     const where: Prisma.PurchaseOrderWhereInput = {};
 
@@ -25,7 +26,7 @@ export class PurchaseOrdersService {
       ];
     }
 
-    // status dihitung dari paidAt & voidedAt, PO batal ga ikut lunas/hutang
+    // PO batal ga ikut lunas/hutang
     if (query.status === "paid") {
       where.paidAt = { not: null };
       where.voidedAt = null;
@@ -52,7 +53,7 @@ export class PurchaseOrdersService {
     return { data, total, page: query.page, limit: query.limit };
   }
 
-  // detail PO + items + nama admin (tanpa passwordHash)
+  // detail PO + item + nama admin
   async findOne(id: number) {
     const purchaseOrder = await this.prisma.purchaseOrder.findUnique({
       where: { id },
@@ -102,10 +103,11 @@ export class PurchaseOrdersService {
       subtotal: item.qty * item.price,
     }));
     const total = items.reduce((sum, item) => sum + item.subtotal, 0);
+    assertAmountFits(total, "Total PO");
     const now = new Date();
     const paidAt = dto.paymentMethod === "TUNAI" ? now : null;
 
-    // nomor bentrok (detik sama) → coba lagi +1 detik, maks 3x
+    // nomor bentrok → coba lagi +1 detik, maks 3x
     for (let attempt = 0; attempt < 3; attempt++) {
       const number = formatDocumentNumber(
         "PO",
@@ -113,7 +115,6 @@ export class PurchaseOrdersService {
       );
 
       try {
-        // gagal satu langkah, batal semua
         const purchaseOrderId = await this.prisma.$transaction(async (tx) => {
           const purchaseOrder = await tx.purchaseOrder.create({
             data: {
@@ -169,7 +170,11 @@ export class PurchaseOrdersService {
       throw new ConflictException("PO sudah dibatalkan");
     }
 
-    // gagal di item mana pun, semua pengurangan stok ikut batal
+    // PO dropship ga pernah nambah stok, batalnya lewat invoice
+    if (purchaseOrder.isDropship) {
+      throw new ConflictException("PO dropship dibatalkan lewat invoice-nya");
+    }
+
     await this.prisma.$transaction(async (tx) => {
       for (const item of purchaseOrder.items) {
         const product = await tx.product.update({
@@ -177,7 +182,7 @@ export class PurchaseOrdersService {
           data: { stock: { decrement: item.qty } },
         });
 
-        // barangnya udah kejual, stok ga cukup buat ditarik lagi
+        // barang udah kejual, stok ga cukup buat ditarik
         if (product.stock < 0) {
           throw new ConflictException(
             `Stok ${item.productName} tidak cukup untuk membatalkan PO`,
@@ -206,7 +211,7 @@ export class PurchaseOrdersService {
     return this.findOne(id);
   }
 
-  // P2002 = pelanggaran unique, di tabel PO cuma kolom number
+  // P2002 = nomor PO bentrok
   private isDuplicateNumber(error: unknown) {
     return (
       error instanceof Prisma.PrismaClientKnownRequestError &&

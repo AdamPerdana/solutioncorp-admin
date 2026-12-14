@@ -26,6 +26,8 @@ model Product {
 
   purchaseOrderItems PurchaseOrderItem[]
   stockMovements     StockMovement[]
+  salesInvoiceItems  SalesInvoiceItem[]
+  customerPrices     CustomerPrice[]
 
   @@map("products")
 }
@@ -41,6 +43,7 @@ model Admin {
 
   purchaseOrders PurchaseOrder[]
   stockMovements StockMovement[]
+  salesInvoices  SalesInvoice[]
 
   @@map("admins")
 }
@@ -54,6 +57,9 @@ model Customer {
   isActive        Boolean  @default(true)
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
+
+  salesInvoices  SalesInvoice[]
+  customerPrices CustomerPrice[]
 
   @@map("customers")
 }
@@ -90,6 +96,10 @@ model PurchaseOrder {
   paymentMethod PaymentMethod @default(TEMPO)
   paidAt        DateTime?
   total         Int
+
+  isDropship     Boolean       @default(false)
+  salesInvoiceId Int?          @unique
+  salesInvoice   SalesInvoice? @relation(fields: [salesInvoiceId], references: [id])
 
   voidedAt   DateTime?
   voidReason String?   @db.VarChar(255)
@@ -143,6 +153,9 @@ model StockMovement {
   purchaseOrderId Int?
   purchaseOrder   PurchaseOrder? @relation(fields: [purchaseOrderId], references: [id])
 
+  salesInvoiceId Int?
+  salesInvoice   SalesInvoice? @relation(fields: [salesInvoiceId], references: [id])
+
   note String? @db.VarChar(255)
 
   createdById Int
@@ -151,4 +164,89 @@ model StockMovement {
   createdAt DateTime @default(now())
 
   @@map("stock_movements")
+}
+
+enum SalesChannel {
+  POS
+  MARKETPLACE
+}
+
+enum InvoiceStatus {
+  SCHEDULED
+  FINAL
+}
+
+model SalesInvoice {
+  id          Int           @id @default(autoincrement())
+  number      String?       @unique @db.VarChar(30)
+  publicToken String        @unique @db.VarChar(32)
+  channel     SalesChannel  @default(POS)
+  status      InvoiceStatus @default(FINAL)
+  isDropship  Boolean       @default(false)
+
+  customerId      Int?
+  customer        Customer? @relation(fields: [customerId], references: [id])
+  customerName    String    @db.VarChar(150)
+  customerPhone   String?   @db.VarChar(30)
+  shippingAddress String?   @db.VarChar(255)
+
+  date        DateTime  @db.Date
+  deliveredAt DateTime?
+
+  paymentMethod PaymentMethod
+  termDays      Int           @default(0)
+  dueDate       DateTime      @db.Date
+  paidAt        DateTime?
+
+  subtotal     Int
+  shippingCost Int @default(0)
+  total        Int
+
+  voidedAt   DateTime?
+  voidReason String?   @db.VarChar(255)
+
+  createdById Int
+  createdBy   Admin @relation(fields: [createdById], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  items          SalesInvoiceItem[]
+  stockMovements StockMovement[]
+  dropshipOrder  PurchaseOrder?
+
+  @@map("sales_invoices")
+}
+
+model SalesInvoiceItem {
+  id Int @id @default(autoincrement())
+
+  salesInvoiceId Int
+  salesInvoice   SalesInvoice @relation(fields: [salesInvoiceId], references: [id])
+
+  productId   Int
+  product     Product @relation(fields: [productId], references: [id])
+  sku         String  @db.VarChar(50)
+  productName String  @db.VarChar(200)
+
+  qty       Int
+  price     Int
+  costPrice Int?
+  subtotal  Int
+
+  @@map("sales_invoice_items")
+}
+
+model CustomerPrice {
+  customerId Int
+  customer   Customer @relation(fields: [customerId], references: [id])
+
+  productId Int
+  product   Product @relation(fields: [productId], references: [id])
+
+  lastPrice Int
+  updatedAt DateTime @updatedAt
+
+  @@id([customerId, productId])
+  @@map("customer_prices")
 }

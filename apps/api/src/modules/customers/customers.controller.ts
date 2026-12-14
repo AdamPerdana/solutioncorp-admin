@@ -16,6 +16,7 @@ import {
 } from "@nestjs/swagger";
 import { CustomersService } from "./customers.service.js";
 import { CreateCustomerDto } from "./dto/create-customer.dto.js";
+import { CustomerPriceResponseDto } from "./dto/customer-price-response.dto.js";
 import { CustomerListResponseDto } from "./dto/customer-list-response.dto.js";
 import { CustomerResponseDto } from "./dto/customer-response.dto.js";
 import { QueryCustomerDto } from "./dto/query-customer.dto.js";
@@ -40,6 +41,16 @@ export class CustomersController {
   @ApiNotFoundResponse({ description: "Customer tidak ditemukan" })
   findOne(@Param("id", ParseIntPipe) id: number): Promise<CustomerResponseDto> {
     return this.customersService.findOne(id);
+  }
+
+  // GET /customers/1/prices
+  @Get(":id/prices")
+  @ApiOkResponse({ type: [CustomerPriceResponseDto] })
+  @ApiNotFoundResponse({ description: "Customer tidak ditemukan" })
+  findPrices(
+    @Param("id", ParseIntPipe) id: number,
+  ): Promise<CustomerPriceResponseDto[]> {
+    return this.customersService.findPrices(id);
   }
 
   // POST /customers

@@ -42,8 +42,17 @@ export class CustomersService {
   // ambil 1 customer, ga ketemu = 404
   async findOne(id: number) {
     const customer = await this.prisma.customer.findUnique({ where: { id } });
-    if (!customer) throw new NotFoundException("Customer Tidak ditemukan");
+    if (!customer) throw new NotFoundException("Customer tidak ditemukan");
     return customer;
+  }
+
+  // harga terakhir customer per produk, buat isi otomatis di POS
+  async findPrices(id: number) {
+    await this.findOne(id);
+    return this.prisma.customerPrice.findMany({
+      where: { customerId: id },
+      select: { productId: true, lastPrice: true, updatedAt: true },
+    });
   }
 
   // bikin customer baru
