@@ -1,0 +1,305 @@
+import ArrowBackOutlined from "@mui/icons-material/ArrowBackOutlined";
+import BlockOutlined from "@mui/icons-material/BlockOutlined";
+import LocalShippingOutlined from "@mui/icons-material/LocalShippingOutlined";
+import {
+  Alert,
+  Box,
+  Button,
+  Chip,
+  Divider,
+  Link,
+  Paper,
+  Snackbar,
+  Typography,
+} from "@mui/material";
+import { useState, type ReactNode } from "react";
+import {
+  Link as RouterLink,
+  useLocation,
+  useNavigate,
+  useParams,
+} from "react-router";
+import { purchaseOrderDetailPath, ROUTES } from "../../config/routes";
+import { formatDate, formatDateTime, formatRupiah } from "../../lib/format";
+import DeliverSalesInvoiceDialog from "./DeliverSalesInvoiceDialog";
+import { getFulfillmentLabel, getPaymentLabel } from "./invoiceStatus";
+import { useSalesInvoice } from "./queries";
+import SalesInvoiceStatusChip from "./SalesInvoiceStatusChip";
+import VoidSalesInvoiceDialog from "./VoidSalesInvoiceDialog";
+
+// 1 baris info: label kecil di atas, isi di bawah
+function InfoItem({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <Box>
+      <Typography variant="body2" color="text.secondary">
+        {label}
+      </Typography>
+      <Box>{children}</Box>
+    </Box>
+  );
+}
+
+function TotalLine({
+  label,
+  value,
+  bold,
+}: {
+  label: string;
+  value: number;
+  bold?: boolean;
+}) {
+  return (
+    <Box sx={{ display: "flex", justifyContent: "space-between", py: 0.5 }}>
+      <Typography variant={bold ? "h6" : "body1"}>{label}</Typography>
+      <Typography variant={bold ? "h6" : "body1"}>
+        {formatRupiah(value)}
+      </Typography>
+    </Box>
+  );
+}
+
+export default function SalesInvoiceDetailPage() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const params = useParams();
+  const id = Number(params.id);
+
+  // titipan dari POS: baru disimpan → tampilkan banner
+  const [showCreated, setShowCreated] = useState(
+    Boolean(location.state?.justCreated),
+  );
+  const [deliverOpen, setDeliverOpen] = useState(false);
+  const [voidOpen, setVoidOpen] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const { data: invoice, isLoading, isError } = useSalesInvoice(id);
+
+  if (isLoading) {
+    return <Typography>Memuat penjualan...</Typography>;
+  }
+
+  if (isError || !invoice) {
+    return <Typography>Penjualan tidak ditemukan</Typography>;
+  }
+
+  const isScheduled = invoice.status === "SCHEDULED";
+  const isVoided = invoice.voidedAt !== null;
+
+  return (
+    <Box sx={{ maxWidth: 900 }}>
+      <Button
+        startIcon={<ArrowBackOutlined />}
+        onClick={() => navigate(ROUTES.sales)}
+        sx={{ mb: 2 }}
+      >
+        Daftar penjualan
+      </Button>
+
+      {showCreated && (
+        <Alert
+          severity="success"
+          onClose={() => setShowCreated(false)}
+          sx={{ mb: 2 }}
+          action={
+            <Button
+              color="inherit"
+              size="small"
+              component={RouterLink}
+              to={ROUTES.pos}
+            >
+              Penjualan baru
+            </Button>
+          }
+        >
+          {isScheduled ? "Pesanan tersimpan" : "Penjualan tersimpan"}
+        </Alert>
+      )}
+
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "flex-start",
+          flexWrap: "wrap",
+          gap: 1,
+        }}
+      >
+        <Box sx={{ minWidth: 0 }}>
+          <Typography variant="h5" sx={{ wordBreak: "break-all" }}>
+            {invoice.number ?? "Pesanan kirim nanti"}
+          </Typography>
+          <Typography color="text.secondary">
+            {invoice.customerName} · {formatDate(invoice.date)}
+          </Typography>
+        </Box>
+        <Box sx={{ display: "flex", gap: 1 }}>
+          {invoice.isDropship && (
+            <Chip label="Dropship" size="small" variant="outlined" />
+          )}
+          <SalesInvoiceStatusChip invoice={invoice} />
+        </Box>
+      </Box>
+
+      {isVoided && (
+        <Alert severity="warning" sx={{ mt: 2 }}>
+          Dibatalkan {formatDate(invoice.voidedAt!)}: {invoice.voidReason}
+        </Alert>
+      )}
+
+      <Paper sx={{ p: 2, mt: 3 }}>
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
+            gap: 2,
+          }}
+        >
+          <InfoItem label="Customer">
+            <Typography>{invoice.customerName}</Typography>
+            {invoice.customerPhone && (
+              <Typography variant="body2" color="text.secondary">
+                {invoice.customerPhone}
+              </Typography>
+            )}
+          </InfoItem>
+
+          <InfoItem label="Dikirim dari">
+            <Typography>{getFulfillmentLabel(invoice)}</Typography>
+            {invoice.dropshipOrder && (
+              <Link
+                component={RouterLink}
+                to={purchaseOrderDetailPath(invoice.dropshipOrder.id)}
+                variant="body2"
+              >
+                {invoice.dropshipOrder.number} ·{" "}
+                {invoice.dropshipOrder.supplierName}
+              </Link>
+            )}
+            {invoice.deliveredAt && (
+              <Typography variant="body2" color="text.secondary">
+                Terkirim {formatDateTime(invoice.deliveredAt)}
+              </Typography>
+            )}
+          </InfoItem>
+
+          <InfoItem label="Pembayaran">
+            <Typography>{getPaymentLabel(invoice)}</Typography>
+            <Typography variant="body2" color="text.secondary">
+              {invoice.paidAt
+                ? `Dibayar ${formatDateTime(invoice.paidAt)}`
+                : isScheduled
+                  ? "Jatuh tempo dihitung saat dikirim"
+                  : `Jatuh tempo ${formatDate(invoice.dueDate)}`}
+            </Typography>
+          </InfoItem>
+
+          <InfoItem label="Alamat kirim">
+            <Typography sx={{ whiteSpace: "pre-line" }}>
+              {invoice.shippingAddress ?? "—"}
+            </Typography>
+          </InfoItem>
+        </Box>
+      </Paper>
+
+      <Paper sx={{ p: 2, mt: 2 }}>
+        {invoice.items.map((item, index) => (
+          <Box key={item.id}>
+            {index > 0 && <Divider sx={{ my: 1.5 }} />}
+            <Box
+              sx={{ display: "flex", justifyContent: "space-between", gap: 2 }}
+            >
+              <Box sx={{ minWidth: 0 }}>
+                <Typography>{item.productName}</Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {item.sku} · {item.qty} × {formatRupiah(item.price)}
+                </Typography>
+              </Box>
+              <Typography sx={{ whiteSpace: "nowrap" }}>
+                {formatRupiah(item.subtotal)}
+              </Typography>
+            </Box>
+          </Box>
+        ))}
+
+        <Divider sx={{ my: 2 }} />
+        <Box sx={{ ml: "auto", maxWidth: 320 }}>
+          <TotalLine label="Subtotal" value={invoice.subtotal} />
+          <TotalLine label="Ongkir" value={invoice.shippingCost} />
+          <TotalLine label="Total" value={invoice.total} bold />
+        </Box>
+      </Paper>
+
+      <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
+        Dibuat oleh {invoice.createdBy.name} ·{" "}
+        {formatDateTime(invoice.createdAt)}
+      </Typography>
+
+      {!isVoided && (
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: { xs: "column", sm: "row" },
+            gap: 1.5,
+            mt: 3,
+          }}
+        >
+          {isScheduled && (
+            <Button
+              variant="contained"
+              startIcon={<LocalShippingOutlined />}
+              onClick={() => setDeliverOpen(true)}
+            >
+              Tandai terkirim
+            </Button>
+          )}
+          <Button
+            variant="outlined"
+            color="error"
+            startIcon={<BlockOutlined />}
+            onClick={() => setVoidOpen(true)}
+          >
+            Batalkan
+          </Button>
+        </Box>
+      )}
+
+      {isScheduled && (
+        <DeliverSalesInvoiceDialog
+          open={deliverOpen}
+          invoice={invoice}
+          onClose={() => setDeliverOpen(false)}
+          onDelivered={(saved) => {
+            setDeliverOpen(false);
+            setNotice(`Terkirim · ${saved.number}`);
+          }}
+        />
+      )}
+
+      <VoidSalesInvoiceDialog
+        open={voidOpen}
+        invoice={invoice}
+        onClose={() => setVoidOpen(false)}
+        onVoided={() => {
+          setVoidOpen(false);
+          setShowCreated(false);
+          setNotice("Penjualan dibatalkan");
+        }}
+      />
+
+      <Snackbar
+        open={notice !== null}
+        autoHideDuration={3000}
+        onClose={() => setNotice(null)}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+      >
+        <Alert
+          severity="success"
+          variant="filled"
+          onClose={() => setNotice(null)}
+        >
+          {notice}
+        </Alert>
+      </Snackbar>
+    </Box>
+  );
+}
