@@ -23,14 +23,13 @@ function secondLine(invoice: InvoiceForPdf): Content {
     return { text: "Status: DIBATALKAN", bold: true, color: "#C62828", margin };
   }
   if (invoice.paidAt) {
-    return {
-      text: `Status: LUNAS (${longDate(invoice.paidAt)})`,
-      bold: true,
-      color: "#2E7D32",
-      margin,
-    };
+    return { text: `Status: LUNAS (${longDate(invoice.paidAt)})`, margin };
   }
-  return { text: `Jatuh Tempo: ${longDate(invoice.dueDate)}`, margin };
+  return {
+    text: `Jatuh Tempo: ${longDate(invoice.dueDate)}`,
+    bold: true,
+    margin,
+  };
 }
 
 function bottomSection(company: CompanyForPdf, showBank: boolean): Content {
