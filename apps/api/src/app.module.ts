@@ -9,6 +9,7 @@ import { SuppliersModule } from "./modules/suppliers/suppliers.module.js";
 import { PurchaseOrdersModule } from "./modules/purchase-orders/purchase-orders.module.js";
 import { StockMovementsModule } from "./modules/stock-movements/stock-movements.module.js";
 import { SalesInvoicesModule } from "./modules/sales-invoices/sales-invoices.module.js";
+import { CompanyProfileModule } from "./modules/company-profile/company-profile.module.js";
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { SalesInvoicesModule } from "./modules/sales-invoices/sales-invoices.mod
     PurchaseOrdersModule,
     StockMovementsModule,
     SalesInvoicesModule,
+    CompanyProfileModule,
   ],
   controllers: [AppController],
   providers: [AppService],

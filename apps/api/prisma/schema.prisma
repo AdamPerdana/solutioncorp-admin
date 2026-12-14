@@ -250,3 +250,17 @@ model CustomerPrice {
   @@id([customerId, productId])
   @@map("customer_prices")
 }
+
+model CompanyProfile {
+  id          Int      @id @default(1)
+  name        String   @db.VarChar(150)
+  address     String   @db.VarChar(255)
+  phone       String   @db.VarChar(30)
+  email       String?  @db.VarChar(100)
+  bankName    String   @db.VarChar(50)
+  bankAccount String   @db.VarChar(50)
+  bankHolder  String   @db.VarChar(150)
+  updatedAt   DateTime @updatedAt
+
+  @@map("company_profile")
+}
