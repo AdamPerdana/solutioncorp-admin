@@ -17,12 +17,14 @@ import StockOpnamePage from "./features/stock-movements/StockOpnamePage";
 import SuppliersPage from "./features/suppliers/SuppliersPage";
 import DashboardLayout from "./layout/DashboardLayout";
 import CompanyProfilePage from "./features/company-profile/CompanyProfilePage";
+import PublicInvoicePage from "./features/public-invoice/PublicInvoicePage";
 
 export default function App() {
   return (
     <Routes>
       {/* tanpa sidebar, tanpa login */}
       <Route path={ROUTES.login} element={<LoginPage />} />
+      <Route path={ROUTES.publicInvoice} element={<PublicInvoicePage />} />
 
       {/* semua halaman di bawah ini wajib login */}
       <Route element={<RequireAuth />}>

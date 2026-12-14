@@ -1,5 +1,6 @@
 export const ROUTES = {
   login: "/login",
+  publicInvoice: "/i/:token",
   dashboard: "/",
 
   // PENJUALAN
