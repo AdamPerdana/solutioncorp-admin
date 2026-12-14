@@ -27,10 +27,14 @@ export function renderPdf(doc: TDocumentDefinitions): Promise<Buffer> {
     .getBuffer();
 }
 
-export function pdfFile(buffer: Buffer, fileName: string) {
+export function pdfFile(
+  buffer: Buffer,
+  fileName: string,
+  mode: "inline" | "attachment" = "inline",
+) {
   const ascii = fileName.replace(/[^\x20-\x7E]/g, "_").replace(/"/g, "");
   return new StreamableFile(buffer, {
     type: "application/pdf",
-    disposition: `inline; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(fileName)}`,
+    disposition: `${mode}; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(fileName)}`,
   });
 }
