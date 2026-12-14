@@ -43,12 +43,12 @@ describe("buildInvoiceDocument", () => {
     expect(text).not.toContain("Status:");
   });
 
-  it("lunas: status LUNAS ganti jatuh tempo, rekening disembunyikan", () => {
+  it("lunas: status LUNAS ganti jatuh tempo, rekening tetap tampil", () => {
     const text = render({ paidAt: new Date("2026-12-15T03:00:00Z") });
 
     expect(text).toContain("Status: LUNAS (15 Desember 2026)");
     expect(text).not.toContain("Jatuh Tempo");
-    expect(text).not.toContain("BCA 1234567890");
+    expect(text).toContain("BCA 1234567890");
   });
 
   it("dibatalkan: status DIBATALKAN", () => {

@@ -100,9 +100,7 @@ export function buildInvoiceDocument(
     footer: (currentPage, pageCount) =>
       currentPage === pageCount
         ? {
-            stack: [
-              bottomSection(company, !invoice.paidAt && !invoice.voidedAt),
-            ],
+            stack: [bottomSection(company, !invoice.voidedAt)],
             margin: [40, 0, 40, 0],
           }
         : undefined,
