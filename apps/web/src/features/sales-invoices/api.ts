@@ -1,5 +1,6 @@
 import { api } from "../../lib/api";
 import type {
+  CompanyProfileSummary,
   CreateSalesInvoiceInput,
   CustomerOption,
   CustomerPrice,
@@ -73,4 +74,19 @@ export async function getProductOptions() {
     params: { status: "active" },
   });
   return response.data;
+}
+
+export function invoicePdfUrl(id: number) {
+  return `${api.defaults.baseURL}/sales-invoices/${id}/pdf`;
+}
+
+export function deliveryNotePdfUrl(id: number) {
+  return `${api.defaults.baseURL}/sales-invoices/${id}/delivery-note`;
+}
+
+export async function getCompanyProfile() {
+  const response = await api.get<CompanyProfileSummary | "">(
+    "/company-profile",
+  );
+  return response.data || null;
 }

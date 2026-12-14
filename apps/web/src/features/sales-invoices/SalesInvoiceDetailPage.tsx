@@ -22,6 +22,7 @@ import {
 import { purchaseOrderDetailPath, ROUTES } from "../../config/routes";
 import { formatDate, formatDateTime, formatRupiah } from "../../lib/format";
 import DeliverSalesInvoiceDialog from "./DeliverSalesInvoiceDialog";
+import InvoicePrintActions from "./InvoicePrintActions";
 import { getFulfillmentLabel, getPaymentLabel } from "./invoiceStatus";
 import { useSalesInvoice } from "./queries";
 import SalesInvoiceStatusChip from "./SalesInvoiceStatusChip";
@@ -140,6 +141,7 @@ export default function SalesInvoiceDetailPage() {
         </Box>
       </Box>
 
+      <InvoicePrintActions invoice={invoice} variant="buttons" />
       {isVoided && (
         <Alert severity="warning" sx={{ mt: 2 }}>
           Dibatalkan {formatDate(invoice.voidedAt!)}: {invoice.voidReason}

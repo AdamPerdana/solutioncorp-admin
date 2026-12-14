@@ -7,6 +7,7 @@ import {
 import {
   createSalesInvoice,
   deliverSalesInvoice,
+  getCompanyProfile,
   getCustomerOptions,
   getCustomerPrices,
   getProductOptions,
@@ -49,6 +50,13 @@ export function useCustomerPrices(customerId: number | null) {
     queryKey: ["customer-prices", customerId],
     queryFn: () => getCustomerPrices(customerId!),
     enabled: customerId !== null,
+  });
+}
+
+export function useCompanyProfile() {
+  return useQuery({
+    queryKey: ["company-profile"],
+    queryFn: getCompanyProfile,
   });
 }
 
