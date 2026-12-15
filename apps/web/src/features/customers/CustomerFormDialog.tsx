@@ -1,16 +1,8 @@
-import {
-  Alert,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Stack,
-  TextField,
-} from "@mui/material";
+import { Alert, Stack, TextField } from "@mui/material";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
 import { useState } from "react";
+import FormDialog from "../../components/FormDialog";
 import { createCustomer, updateCustomer } from "./api";
 import type { CreateCustomerInput, Customer } from "./types";
 
@@ -97,59 +89,50 @@ export default function CustomerFormDialog({
   }
 
   return (
-    <Dialog open={open} onClose={handleClose} fullWidth maxWidth="sm">
-      <DialogTitle>{isEdit ? "Edit Customer" : "Tambah Customer"}</DialogTitle>
+    <FormDialog
+      open={open}
+      title={isEdit ? "Edit Customer" : "Tambah Customer"}
+      canSubmit={isValid}
+      saving={mutation.isPending}
+      onSubmit={handleSubmit}
+      onClose={handleClose}
+    >
+      <Stack spacing={2}>
+        {mutation.isError && (
+          <Alert severity="error">{getErrorMessage(mutation.error)}</Alert>
+        )}
 
-      <DialogContent>
-        <Stack spacing={2} sx={{ mt: 1 }}>
-          {mutation.isError && (
-            <Alert severity="error">{getErrorMessage(mutation.error)}</Alert>
-          )}
-
-          <TextField
-            label="Nama"
-            required
-            value={form.name}
-            onChange={(e) => setForm({ ...form, name: e.target.value })}
-          />
-          <TextField
-            label="Telepon"
-            required
-            value={form.phone}
-            onChange={(e) => setForm({ ...form, phone: e.target.value })}
-          />
-          <TextField
-            label="Alamat"
-            required
-            helperText="Cukup isi kota"
-            value={form.address}
-            onChange={(e) => setForm({ ...form, address: e.target.value })}
-          />
-          <TextField
-            label="Tempo (hari)"
-            type="number"
-            required
-            helperText="0 = tunai, maksimal 30 hari"
-            value={form.defaultTermDays}
-            onChange={(e) =>
-              setForm({ ...form, defaultTermDays: e.target.value })
-            }
-          />
-        </Stack>
-      </DialogContent>
-
-      <DialogActions>
-        <Button onClick={handleClose} disabled={mutation.isPending}>
-          Batal
-        </Button>
-        <Button
-          variant="contained"
-          onClick={handleSubmit}
-          disabled={!isValid || mutation.isPending}
-        >
-          {mutation.isPending ? "Menyimpan..." : "Simpan"}
-        </Button>
-      </DialogActions>
-    </Dialog>
+        <TextField
+          label="Nama"
+          required
+          value={form.name}
+          onChange={(e) => setForm({ ...form, name: e.target.value })}
+        />
+        <TextField
+          label="Telepon"
+          type="tel"
+          required
+          value={form.phone}
+          onChange={(e) => setForm({ ...form, phone: e.target.value })}
+        />
+        <TextField
+          label="Alamat"
+          required
+          helperText="Cukup isi kota"
+          value={form.address}
+          onChange={(e) => setForm({ ...form, address: e.target.value })}
+        />
+        <TextField
+          label="Tempo (hari)"
+          type="number"
+          required
+          helperText="0 = tunai, maksimal 30 hari"
+          value={form.defaultTermDays}
+          onChange={(e) =>
+            setForm({ ...form, defaultTermDays: e.target.value })
+          }
+        />
+      </Stack>
+    </FormDialog>
   );
 }

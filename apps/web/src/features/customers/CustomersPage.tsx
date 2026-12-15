@@ -13,7 +13,7 @@ import { useState } from "react";
 import ConfirmDialog from "../../components/ConfirmDialog";
 import { useDebounce } from "../../lib/useDebounce";
 import CustomerFormDialog from "./CustomerFormDialog";
-import CustomersTable from "./CustomersTable";
+import CustomersList from "./CustomersList";
 import { useCustomers, useToggleCustomerActive } from "./queries";
 import type { Customer, CustomerStatus } from "./types";
 
@@ -93,7 +93,7 @@ export default function CustomersPage() {
     content = <Typography>Tidak ada customer</Typography>;
   } else {
     content = (
-      <CustomersTable
+      <CustomersList
         customers={data.data}
         total={data.total}
         page={page}
@@ -116,6 +116,7 @@ export default function CustomersPage() {
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
+          flexWrap: "wrap",
           gap: 2,
         }}
       >
@@ -124,6 +125,7 @@ export default function CustomersPage() {
           variant="contained"
           startIcon={<AddOutlined />}
           onClick={openCreate}
+          sx={{ width: { xs: "100%", sm: "auto" } }}
         >
           Tambah Customer
         </Button>
@@ -137,12 +139,18 @@ export default function CustomersPage() {
             setSearch(e.target.value);
             setPage(1);
           }}
+          sx={{ width: { xs: "100%", sm: 280 } }}
         />
 
+        {/* HP: 3 tombol dibagi rata selebar layar */}
         <ToggleButtonGroup
           value={status}
           exclusive
           size="small"
+          sx={{
+            width: { xs: "100%", sm: "auto" },
+            "& .MuiToggleButton-root": { flex: { xs: 1, sm: "none" } },
+          }}
           onChange={(_, value) => {
             if (value) {
               setStatus(value);
