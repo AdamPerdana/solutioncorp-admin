@@ -4,14 +4,9 @@ import {
   Alert,
   Box,
   Button,
+  Divider,
   Paper,
   Snackbar,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
   Typography,
 } from "@mui/material";
 import { useState } from "react";
@@ -59,8 +54,10 @@ export default function PurchaseOrderDetailPage() {
           gap: 2,
         }}
       >
-        <Box>
-          <Typography variant="h4">{purchaseOrder.number}</Typography>
+        <Box sx={{ minWidth: 0 }}>
+          <Typography variant="h5" sx={{ wordBreak: "break-all" }}>
+            {purchaseOrder.number}
+          </Typography>
           <Typography color="text.secondary">
             {purchaseOrder.supplierName} · {formatDate(purchaseOrder.date)} ·
             dibuat oleh {purchaseOrder.createdBy.name}
@@ -76,38 +73,35 @@ export default function PurchaseOrderDetailPage() {
         </Alert>
       )}
 
-      <TableContainer component={Paper} sx={{ mt: 3 }}>
-        <Table>
-          <TableHead>
-            <TableRow>
-              <TableCell>Produk</TableCell>
-              <TableCell align="right">Qty</TableCell>
-              <TableCell align="right">Harga beli</TableCell>
-              <TableCell align="right">Subtotal</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {purchaseOrder.items.map((item) => (
-              <TableRow key={item.id}>
-                <TableCell>{item.productName}</TableCell>
-                <TableCell align="right">{item.qty}</TableCell>
-                <TableCell align="right">{formatRupiah(item.price)}</TableCell>
-                <TableCell align="right">
-                  {formatRupiah(item.subtotal)}
-                </TableCell>
-              </TableRow>
-            ))}
-            <TableRow>
-              <TableCell colSpan={3} align="right">
-                <strong>Total</strong>
-              </TableCell>
-              <TableCell align="right">
-                <strong>{formatRupiah(purchaseOrder.total)}</strong>
-              </TableCell>
-            </TableRow>
-          </TableBody>
-        </Table>
-      </TableContainer>
+      {/* item jadi baris: nama di atas, qty × harga di bawah, subtotal kanan */}
+      <Paper sx={{ p: 2, mt: 3 }}>
+        {purchaseOrder.items.map((item, index) => (
+          <Box key={item.id}>
+            {index > 0 && <Divider sx={{ my: 1.5 }} />}
+            <Box
+              sx={{ display: "flex", justifyContent: "space-between", gap: 2 }}
+            >
+              <Box sx={{ minWidth: 0 }}>
+                <Typography>{item.productName}</Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {item.qty} × {formatRupiah(item.price)}
+                </Typography>
+              </Box>
+              <Typography sx={{ whiteSpace: "nowrap" }}>
+                {formatRupiah(item.subtotal)}
+              </Typography>
+            </Box>
+          </Box>
+        ))}
+
+        <Divider sx={{ my: 2 }} />
+        <Box sx={{ display: "flex", justifyContent: "space-between" }}>
+          <Typography variant="h6">Total</Typography>
+          <Typography variant="h6">
+            {formatRupiah(purchaseOrder.total)}
+          </Typography>
+        </Box>
+      </Paper>
 
       {!purchaseOrder.voidedAt && (
         <Button
@@ -115,7 +109,7 @@ export default function PurchaseOrderDetailPage() {
           color="error"
           startIcon={<BlockOutlined />}
           onClick={() => setVoidOpen(true)}
-          sx={{ mt: 3 }}
+          sx={{ mt: 3, width: { xs: "100%", sm: "auto" } }}
         >
           Batalkan PO
         </Button>
