@@ -7,12 +7,14 @@ import {
 import {
   createSalesInvoice,
   deliverSalesInvoice,
+  getCompanyProfile,
   getCustomerOptions,
   getCustomerPrices,
   getProductOptions,
   getSalesInvoice,
   getSalesInvoices,
   getSupplierOptions,
+  regenerateSalesInvoiceLink,
   voidSalesInvoice,
 } from "./api";
 import type {
@@ -49,6 +51,13 @@ export function useCustomerPrices(customerId: number | null) {
     queryKey: ["customer-prices", customerId],
     queryFn: () => getCustomerPrices(customerId!),
     enabled: customerId !== null,
+  });
+}
+
+export function useCompanyProfile() {
+  return useQuery({
+    queryKey: ["company-profile"],
+    queryFn: getCompanyProfile,
   });
 }
 
@@ -112,5 +121,16 @@ export function useVoidSalesInvoice() {
     mutationFn: ({ id, reason }: { id: number; reason: string }) =>
       voidSalesInvoice(id, reason),
     onSuccess: invalidate,
+  });
+}
+
+export function useRegenerateLink() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: number) => regenerateSalesInvoiceLink(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["sales-invoices"] });
+    },
   });
 }

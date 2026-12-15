@@ -355,6 +355,37 @@ describe("SalesInvoicesService", () => {
     });
   });
 
+  describe("regenerateLink", () => {
+    const current = {
+      id: 50,
+      publicToken: "tokenLamaTokenLama1234",
+      voidedAt: null,
+      items: [],
+    };
+
+    it("ganti token dengan yang baru (22 karakter acak)", async () => {
+      prismaMock.salesInvoice.findUnique.mockResolvedValue(current);
+
+      await service.regenerateLink(50);
+
+      const { data } = prismaMock.salesInvoice.update.mock.calls[0][0];
+      expect(data.publicToken).toMatch(/^[A-Za-z0-9_-]{22}$/);
+      expect(data.publicToken).not.toBe(current.publicToken);
+    });
+
+    it("tolak invoice yang sudah batal", async () => {
+      prismaMock.salesInvoice.findUnique.mockResolvedValue({
+        ...current,
+        voidedAt: new Date(),
+      });
+
+      await expect(service.regenerateLink(50)).rejects.toThrow(
+        ConflictException,
+      );
+      expect(prismaMock.salesInvoice.update).not.toHaveBeenCalled();
+    });
+  });
+
   // void: tergantung status & dropship
   describe("void", () => {
     const finalWarehouse = {

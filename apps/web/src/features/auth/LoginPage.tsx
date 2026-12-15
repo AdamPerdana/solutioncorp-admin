@@ -7,10 +7,19 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
+import { isAxiosError } from "axios";
 import { useState, type FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { ROUTES } from "../../config/routes";
 import { useLogin } from "./queries";
+
+// 429 = kebanyakan percobaan (rate limit), sisanya anggap salah password
+function getLoginError(error: unknown) {
+  if (isAxiosError(error) && error.response?.status === 429) {
+    return "Terlalu banyak percobaan login, coba beberapa saat lagi";
+  }
+  return "Username atau password salah";
+}
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -52,7 +61,9 @@ export default function LoginPage() {
         <Box component="form" onSubmit={handleSubmit}>
           <Stack spacing={2}>
             {loginMutation.isError && (
-              <Alert severity="error">Username atau password salah</Alert>
+              <Alert severity="error">
+                {getLoginError(loginMutation.error)}
+              </Alert>
             )}
 
             <TextField

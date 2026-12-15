@@ -20,6 +20,11 @@ export class SalesInvoiceDropshipOrderDto {
   supplierName: string;
 }
 
+// telepon customer SAAT INI (bukan salinan di nota), buat tombol WA
+export class SalesInvoiceCustomerDto {
+  phone: string;
+}
+
 export class SalesInvoiceResponseDto {
   id: number;
   number: string | null;
@@ -30,6 +35,7 @@ export class SalesInvoiceResponseDto {
   customerId: number | null;
   customerName: string;
   customerPhone: string | null;
+  customer: SalesInvoiceCustomerDto | null;
   shippingAddress: string | null;
   date: Date;
   deliveredAt: Date | null;

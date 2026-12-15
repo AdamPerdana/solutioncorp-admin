@@ -1,4 +1,6 @@
 import { Module } from "@nestjs/common";
+import { APP_GUARD } from "@nestjs/core";
+import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { AppController } from "./app.controller.js";
 import { AppService } from "./app.service.js";
 import { AuthModule } from "./modules/auth/auth.module.js";
@@ -9,9 +11,15 @@ import { SuppliersModule } from "./modules/suppliers/suppliers.module.js";
 import { PurchaseOrdersModule } from "./modules/purchase-orders/purchase-orders.module.js";
 import { StockMovementsModule } from "./modules/stock-movements/stock-movements.module.js";
 import { SalesInvoicesModule } from "./modules/sales-invoices/sales-invoices.module.js";
+import { CompanyProfileModule } from "./modules/company-profile/company-profile.module.js";
 
 @Module({
   imports: [
+    //Limit permintaan per IP
+    ThrottlerModule.forRoot({
+      throttlers: [{ ttl: 60_000, limit: 120 }],
+      errorMessage: "Terlalu banyak permintaan, coba lagi beberapa saat lagi",
+    }),
     PrismaModule,
     AuthModule,
     ProductsModule,
@@ -20,8 +28,9 @@ import { SalesInvoicesModule } from "./modules/sales-invoices/sales-invoices.mod
     PurchaseOrdersModule,
     StockMovementsModule,
     SalesInvoicesModule,
+    CompanyProfileModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule {}

@@ -96,6 +96,7 @@ export class SalesInvoicesService {
         orderBy: [{ createdAt: "desc" }, { id: "desc" }],
         skip,
         take,
+        include: { customer: { select: { phone: true } } },
       }),
       this.prisma.salesInvoice.count({ where }),
     ]);
@@ -109,6 +110,7 @@ export class SalesInvoicesService {
       where: { id },
       include: {
         items: true,
+        customer: { select: { phone: true } },
         createdBy: { select: { id: true, name: true } },
         dropshipOrder: {
           select: { id: true, number: true, supplierName: true },
@@ -281,6 +283,19 @@ export class SalesInvoicesService {
     }
 
     throw new ConflictException("Nomor invoice bentrok, coba lagi");
+  }
+
+  async regenerateLink(id: number) {
+    const invoice = await this.findOne(id);
+    if (invoice.voidedAt) {
+      throw new ConflictException("Invoice sudah dibatalkan");
+    }
+
+    await this.prisma.salesInvoice.update({
+      where: { id },
+      data: { publicToken: randomBytes(16).toString("base64url") },
+    });
+    return this.findOne(id);
   }
 
   // batal: gudang → stok balik, dropship → PO ikut batal, pesanan → tandai saja
