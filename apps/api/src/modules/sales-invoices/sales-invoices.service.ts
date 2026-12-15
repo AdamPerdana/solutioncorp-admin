@@ -13,6 +13,7 @@ import {
   CreateSalesInvoiceItemDto,
 } from "./dto/create-sales-invoice.dto.js";
 import { DeliverSalesInvoiceDto } from "./dto/deliver-sales-invoice.dto.js";
+import { PaySalesInvoiceDto } from "./dto/pay-sales-invoice.dto.js";
 import { QuerySalesInvoiceDto } from "./dto/query-sales-invoice.dto.js";
 import { assertAmountFits } from "../../lib/money.js";
 
@@ -283,6 +284,44 @@ export class SalesInvoicesService {
     }
 
     throw new ConflictException("Nomor invoice bentrok, coba lagi");
+  }
+
+  // tandai lunas, tanggal bayar boleh mundur (transfer kemarin)
+  async pay(id: number, dto: PaySalesInvoiceDto) {
+    const invoice = await this.findOne(id);
+
+    if (invoice.voidedAt) {
+      throw new ConflictException("Invoice sudah dibatalkan");
+    }
+    if (invoice.status === "SCHEDULED") {
+      throw new ConflictException(
+        "Pesanan belum dikirim, tandai terkirim dulu",
+      );
+    }
+    if (invoice.paidAt) {
+      throw new ConflictException("Invoice sudah lunas");
+    }
+
+    const today = todayInJakarta();
+    const date = dto.date ? new Date(dto.date) : today;
+
+    if (date > today) {
+      throw new BadRequestException("Tanggal bayar tidak boleh di masa depan");
+    }
+    if (date < invoice.date) {
+      throw new BadRequestException(
+        "Tanggal bayar tidak boleh sebelum tanggal invoice",
+      );
+    }
+
+    // hari ini → jam sekarang, tanggal lain → tanggalnya saja
+    const paidAt = date.getTime() === today.getTime() ? new Date() : date;
+
+    await this.prisma.salesInvoice.update({
+      where: { id },
+      data: { paidAt },
+    });
+    return this.findOne(id);
   }
 
   async regenerateLink(id: number) {

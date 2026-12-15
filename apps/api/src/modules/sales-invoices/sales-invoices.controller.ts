@@ -21,6 +21,7 @@ import { CurrentAdmin } from "../auth/decorators/current-admin.decorator.js";
 import type { AdminResponseDto } from "../auth/dto/admin-response.dto.js";
 import { CreateSalesInvoiceDto } from "./dto/create-sales-invoice.dto.js";
 import { DeliverSalesInvoiceDto } from "./dto/deliver-sales-invoice.dto.js";
+import { PaySalesInvoiceDto } from "./dto/pay-sales-invoice.dto.js";
 import { QuerySalesInvoiceDto } from "./dto/query-sales-invoice.dto.js";
 import { SalesInvoiceListResponseDto } from "./dto/sales-invoice-list-response.dto.js";
 import { SalesInvoiceDetailResponseDto } from "./dto/sales-invoice-response.dto.js";
@@ -109,6 +110,22 @@ export class SalesInvoicesController {
     @CurrentAdmin() admin: AdminResponseDto,
   ): Promise<SalesInvoiceDetailResponseDto> {
     return this.salesInvoicesService.deliver(id, dto, admin.id);
+  }
+
+  // tandai lunas
+  @Post(":id/pay")
+  @HttpCode(200)
+  @ApiOkResponse({ type: SalesInvoiceDetailResponseDto })
+  @ApiNotFoundResponse({ description: "Invoice tidak ditemukan" })
+  @ApiBadRequestResponse({ description: "Tanggal bayar tidak masuk akal" })
+  @ApiConflictResponse({
+    description: "Sudah lunas / batal / belum dikirim",
+  })
+  pay(
+    @Param("id", ParseIntPipe) id: number,
+    @Body() dto: PaySalesInvoiceDto,
+  ): Promise<SalesInvoiceDetailResponseDto> {
+    return this.salesInvoicesService.pay(id, dto);
   }
 
   // ganti link publik kalau link lama bocor
