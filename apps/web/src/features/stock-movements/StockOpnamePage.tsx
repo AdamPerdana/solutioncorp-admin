@@ -9,7 +9,7 @@ import {
 import { isAxiosError } from "axios";
 import { useState } from "react";
 import { useCreateStockAdjustment, useOpnameProducts } from "./queries";
-import StockOpnameTable from "./StockOpnameTable";
+import StockOpnameList from "./StockOpnameList";
 
 function getErrorMessage(error: unknown) {
   if (isAxiosError(error)) {
@@ -76,7 +76,7 @@ export default function StockOpnamePage() {
     content = <Typography>Belum ada produk aktif</Typography>;
   } else {
     content = (
-      <StockOpnameTable
+      <StockOpnameList
         products={products}
         values={physical}
         onChange={handleChange}
@@ -97,7 +97,7 @@ export default function StockOpnamePage() {
         placeholder="Opname akhir Desember"
         value={note}
         onChange={(e) => setNote(e.target.value)}
-        sx={{ mt: 3, mb: 2, maxWidth: 480 }}
+        sx={{ mt: 3, mb: 2, maxWidth: { sm: 480 } }}
         fullWidth
       />
 
@@ -112,6 +112,8 @@ export default function StockOpnamePage() {
       <Box sx={{ display: "flex", justifyContent: "flex-end", mt: 3 }}>
         <Button
           variant="contained"
+          size="large"
+          sx={{ width: { xs: "100%", sm: "auto" } }}
           onClick={handleSubmit}
           disabled={!isValid || mutation.isPending}
         >

@@ -1,16 +1,8 @@
-import {
-  Alert,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Stack,
-  TextField,
-} from "@mui/material";
+import { Alert, Box, Stack, TextField } from "@mui/material";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
 import { useState } from "react";
+import FormDialog from "../../components/FormDialog";
 import { createProduct, updateProduct } from "./api";
 import type { CreateProductInput, Product } from "./types";
 
@@ -100,29 +92,36 @@ export default function ProductFormDialog({
   }
 
   return (
-    <Dialog open={open} onClose={handleClose} fullWidth maxWidth="sm">
-      <DialogTitle>{isEdit ? "Edit Produk" : "Tambah Produk"}</DialogTitle>
+    <FormDialog
+      open={open}
+      title={isEdit ? "Edit Produk" : "Tambah Produk"}
+      canSubmit={isValid}
+      saving={mutation.isPending}
+      onSubmit={handleSubmit}
+      onClose={handleClose}
+    >
+      <Stack spacing={2}>
+        {mutation.isError && !isSkuConflict && (
+          <Alert severity="error">{getErrorMessage(mutation.error)}</Alert>
+        )}
 
-      <DialogContent>
-        <Stack spacing={2} sx={{ mt: 1 }}>
-          {mutation.isError && !isSkuConflict && (
-            <Alert severity="error">{getErrorMessage(mutation.error)}</Alert>
-          )}
+        <TextField
+          label="SKU"
+          required
+          value={form.sku}
+          onChange={(e) => setForm({ ...form, sku: e.target.value })}
+          error={isSkuConflict}
+          helperText={isSkuConflict ? getErrorMessage(mutation.error) : ""}
+        />
+        <TextField
+          label="Nama"
+          required
+          value={form.name}
+          onChange={(e) => setForm({ ...form, name: e.target.value })}
+        />
 
-          <TextField
-            label="SKU"
-            required
-            value={form.sku}
-            onChange={(e) => setForm({ ...form, sku: e.target.value })}
-            error={isSkuConflict}
-            helperText={isSkuConflict ? getErrorMessage(mutation.error) : ""}
-          />
-          <TextField
-            label="Nama"
-            required
-            value={form.name}
-            onChange={(e) => setForm({ ...form, name: e.target.value })}
-          />
+        {/* harga jual & modal sebaris, enak dibandingin */}
+        <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 2 }}>
           <TextField
             label="Harga Jual"
             type="number"
@@ -137,28 +136,15 @@ export default function ProductFormDialog({
             value={form.costPrice}
             onChange={(e) => setForm({ ...form, costPrice: e.target.value })}
           />
+        </Box>
 
-          <TextField
-            label="Min. Stok"
-            type="number"
-            value={form.minStock}
-            onChange={(e) => setForm({ ...form, minStock: e.target.value })}
-          />
-        </Stack>
-      </DialogContent>
-
-      <DialogActions>
-        <Button onClick={handleClose} disabled={mutation.isPending}>
-          Batal
-        </Button>
-        <Button
-          variant="contained"
-          onClick={handleSubmit}
-          disabled={!isValid || mutation.isPending}
-        >
-          {mutation.isPending ? "Menyimpan..." : "Simpan"}
-        </Button>
-      </DialogActions>
-    </Dialog>
+        <TextField
+          label="Min. Stok"
+          type="number"
+          value={form.minStock}
+          onChange={(e) => setForm({ ...form, minStock: e.target.value })}
+        />
+      </Stack>
+    </FormDialog>
   );
 }

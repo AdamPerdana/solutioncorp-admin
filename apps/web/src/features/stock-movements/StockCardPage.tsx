@@ -1,7 +1,7 @@
 import { Autocomplete, Box, TextField, Typography } from "@mui/material";
 import { useState } from "react";
 import { useProductOptions, useStockCard } from "./queries";
-import StockMovementsTable from "./StockMovementsTable";
+import StockMovementsList from "./StockMovementsList";
 import type { ProductOption } from "./types";
 
 export default function StockCardPage() {
@@ -37,7 +37,7 @@ export default function StockCardPage() {
         {data.data.length === 0 ? (
           <Typography>Belum ada mutasi untuk produk ini</Typography>
         ) : (
-          <StockMovementsTable
+          <StockMovementsList
             movements={data.data}
             total={data.total}
             page={page}
@@ -70,7 +70,7 @@ export default function StockCardPage() {
         renderInput={(params) => (
           <TextField {...params} placeholder="Pilih produk" />
         )}
-        sx={{ maxWidth: 480, mt: 3, mb: 3 }}
+        sx={{ maxWidth: { sm: 480 }, mt: 3, mb: 3 }}
       />
 
       {content}

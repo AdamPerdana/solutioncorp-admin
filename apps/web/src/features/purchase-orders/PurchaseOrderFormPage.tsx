@@ -121,10 +121,12 @@ export default function PurchaseOrderFormPage() {
             slotProps={{ inputLabel: { shrink: true } }}
           />
 
+          {/* tombol dibagi rata selebar kolom */}
           <ToggleButtonGroup
             value={paymentMethod}
             exclusive
             size="small"
+            sx={{ "& .MuiToggleButton-root": { flex: 1 } }}
             onChange={(_, value) => {
               if (value) setPaymentMethod(value);
             }}
@@ -149,18 +151,23 @@ export default function PurchaseOrderFormPage() {
         </Alert>
       )}
 
+      {/* HP: total di atas, tombol Simpan selebar layar */}
       <Box
         sx={{
           display: "flex",
+          flexDirection: { xs: "column", sm: "row" },
           justifyContent: "flex-end",
-          alignItems: "center",
-          gap: 3,
+          alignItems: { xs: "stretch", sm: "center" },
+          gap: { xs: 1.5, sm: 3 },
           mt: 3,
         }}
       >
-        <Typography variant="h6">Total {formatRupiah(total)}</Typography>
+        <Typography variant="h6" sx={{ textAlign: "right" }}>
+          Total {formatRupiah(total)}
+        </Typography>
         <Button
           variant="contained"
+          size="large"
           onClick={handleSubmit}
           disabled={!isValid || mutation.isPending}
         >

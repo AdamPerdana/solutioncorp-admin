@@ -13,7 +13,7 @@ import { useState } from "react";
 import ConfirmDialog from "../../components/ConfirmDialog";
 import { useDebounce } from "../../lib/useDebounce";
 import ProductFormDialog from "./ProductFormDialog";
-import ProductsTable from "./ProductsTable";
+import ProductsList from "./ProductsList";
 import { useProducts, useToggleProductActive } from "./queries";
 import type { Product, ProductStatus } from "./types";
 
@@ -85,7 +85,7 @@ export default function ProductsPage() {
     content = <Typography>Tidak ada produk</Typography>;
   } else {
     content = (
-      <ProductsTable products={data} onEdit={openEdit} onToggle={openToggle} />
+      <ProductsList products={data} onEdit={openEdit} onToggle={openToggle} />
     );
   }
 
@@ -96,6 +96,7 @@ export default function ProductsPage() {
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
+          flexWrap: "wrap",
           gap: 2,
         }}
       >
@@ -105,6 +106,7 @@ export default function ProductsPage() {
           variant="contained"
           startIcon={<AddOutlined />}
           onClick={openCreate}
+          sx={{ width: { xs: "100%", sm: "auto" } }}
         >
           Tambah Produk
         </Button>
@@ -115,12 +117,18 @@ export default function ProductsPage() {
           placeholder="Cari nama atau SKU"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
+          sx={{ width: { xs: "100%", sm: 280 } }}
         />
 
+        {/* HP: 3 tombol dibagi rata selebar layar */}
         <ToggleButtonGroup
           value={status}
           exclusive
           size="small"
+          sx={{
+            width: { xs: "100%", sm: "auto" },
+            "& .MuiToggleButton-root": { flex: { xs: 1, sm: "none" } },
+          }}
           onChange={(_, value) => {
             if (value) setStatus(value);
           }}
