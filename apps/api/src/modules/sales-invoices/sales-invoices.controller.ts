@@ -111,6 +111,18 @@ export class SalesInvoicesController {
     return this.salesInvoicesService.deliver(id, dto, admin.id);
   }
 
+  // ganti link publik kalau link lama bocor
+  @Post(":id/regenerate-link")
+  @HttpCode(200)
+  @ApiOkResponse({ type: SalesInvoiceDetailResponseDto })
+  @ApiNotFoundResponse({ description: "Invoice tidak ditemukan" })
+  @ApiConflictResponse({ description: "Invoice sudah dibatalkan" })
+  regenerateLink(
+    @Param("id", ParseIntPipe) id: number,
+  ): Promise<SalesInvoiceDetailResponseDto> {
+    return this.salesInvoicesService.regenerateLink(id);
+  }
+
   @Post(":id/void")
   @HttpCode(200)
   @ApiOkResponse({ type: SalesInvoiceDetailResponseDto })
