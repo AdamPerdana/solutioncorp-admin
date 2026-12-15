@@ -11,7 +11,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import { purchaseOrderDetailPath, ROUTES } from "../../config/routes";
 import { useDebounce } from "../../lib/useDebounce";
-import PurchaseOrdersTable from "./PurchaseOrdersTable";
+import PurchaseOrdersList from "./PurchaseOrdersList";
 import { usePurchaseOrders } from "./queries";
 import type { PurchaseOrderStatus } from "./types";
 
@@ -42,7 +42,7 @@ export default function PurchaseOrdersPage() {
     content = <Typography>Belum ada purchase order</Typography>;
   } else {
     content = (
-      <PurchaseOrdersTable
+      <PurchaseOrdersList
         purchaseOrders={data.data}
         total={data.total}
         page={page}
@@ -66,6 +66,7 @@ export default function PurchaseOrdersPage() {
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
+          flexWrap: "wrap",
           gap: 2,
         }}
       >
@@ -74,6 +75,7 @@ export default function PurchaseOrdersPage() {
           variant="contained"
           startIcon={<AddOutlined />}
           onClick={() => navigate(ROUTES.purchaseOrderNew)}
+          sx={{ width: { xs: "100%", sm: "auto" } }}
         >
           Buat PO
         </Button>
@@ -87,12 +89,18 @@ export default function PurchaseOrdersPage() {
             setSearch(e.target.value);
             setPage(1);
           }}
+          sx={{ width: { xs: "100%", sm: 280 } }}
         />
 
+        {/* HP: 4 tombol dibagi rata selebar layar */}
         <ToggleButtonGroup
           value={status}
           exclusive
           size="small"
+          sx={{
+            width: { xs: "100%", sm: "auto" },
+            "& .MuiToggleButton-root": { flex: { xs: 1, sm: "none" } },
+          }}
           onChange={(_, value) => {
             if (value) {
               setStatus(value);
