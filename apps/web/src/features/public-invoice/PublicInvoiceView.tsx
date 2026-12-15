@@ -12,19 +12,12 @@ import { useState, type ReactNode } from "react";
 import { formatDate, formatRupiah } from "../../lib/format";
 import { pdfFileName, publicPdfUrl } from "./api";
 import type { PublicInvoice } from "./types";
+import { canShareFiles } from "../../lib/share";
 
 type Props = {
   token: string;
   invoice: PublicInvoice;
 };
-
-// cek sekali: HP ini bisa bagikan file? (laptop biasanya ga)
-const canShareFiles =
-  typeof navigator !== "undefined" &&
-  typeof navigator.canShare === "function" &&
-  navigator.canShare({
-    files: [new File([""], "x.pdf", { type: "application/pdf" })],
-  });
 
 function statusChip(invoice: PublicInvoice) {
   if (invoice.voidedAt)

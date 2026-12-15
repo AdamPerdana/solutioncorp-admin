@@ -14,6 +14,7 @@ import {
   getSalesInvoice,
   getSalesInvoices,
   getSupplierOptions,
+  regenerateSalesInvoiceLink,
   voidSalesInvoice,
 } from "./api";
 import type {
@@ -120,5 +121,16 @@ export function useVoidSalesInvoice() {
     mutationFn: ({ id, reason }: { id: number; reason: string }) =>
       voidSalesInvoice(id, reason),
     onSuccess: invalidate,
+  });
+}
+
+export function useRegenerateLink() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: number) => regenerateSalesInvoiceLink(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["sales-invoices"] });
+    },
   });
 }

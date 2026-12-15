@@ -16,6 +16,7 @@ export type SalesInvoice = {
   customerId: number | null;
   customerName: string;
   customerPhone: string | null;
+  customer: { phone: string } | null;
   shippingAddress: string | null;
   date: string;
   deliveredAt: string | null;

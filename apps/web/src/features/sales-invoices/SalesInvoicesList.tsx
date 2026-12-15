@@ -1,6 +1,7 @@
 import { Box, Paper, TablePagination, Typography } from "@mui/material";
 import { formatDate, formatRupiah } from "../../lib/format";
 import InvoicePrintActions from "./InvoicePrintActions";
+import InvoiceShareActions from "./InvoiceShareActions";
 import SalesInvoiceStatusChip from "./SalesInvoiceStatusChip";
 import type { SalesInvoice } from "./types";
 
@@ -23,7 +24,7 @@ const ROW_GRID = {
   alignItems: "center",
   gridTemplateColumns: {
     xs: "minmax(0, 1fr) auto auto",
-    md: "220px 120px minmax(0, 1fr) 150px 170px 72px",
+    md: "220px 120px minmax(0, 1fr) 150px 170px 104px",
   },
   gridTemplateAreas: {
     xs: `"number number status" "customer customer customer" "date total actions"`,
@@ -111,7 +112,8 @@ export default function SalesInvoicesList({
           >
             <SalesInvoiceStatusChip invoice={invoice} />
           </Box>
-          <Box sx={{ gridArea: "actions" }}>
+          <Box sx={{ gridArea: "actions", display: "flex" }}>
+            <InvoiceShareActions invoice={invoice} variant="icon" />
             <InvoicePrintActions invoice={invoice} variant="icons" />
           </Box>
         </Box>

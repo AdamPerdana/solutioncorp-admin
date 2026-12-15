@@ -40,6 +40,13 @@ export async function deliverSalesInvoice(
   return response.data;
 }
 
+export async function regenerateSalesInvoiceLink(id: number) {
+  const response = await api.post<SalesInvoiceDetail>(
+    `/sales-invoices/${id}/regenerate-link`,
+  );
+  return response.data;
+}
+
 export async function voidSalesInvoice(id: number, reason: string) {
   const response = await api.post<SalesInvoiceDetail>(
     `/sales-invoices/${id}/void`,

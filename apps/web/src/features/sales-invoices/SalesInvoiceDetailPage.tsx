@@ -1,6 +1,7 @@
 import ArrowBackOutlined from "@mui/icons-material/ArrowBackOutlined";
 import BlockOutlined from "@mui/icons-material/BlockOutlined";
 import LocalShippingOutlined from "@mui/icons-material/LocalShippingOutlined";
+import RefreshOutlined from "@mui/icons-material/RefreshOutlined";
 import {
   Alert,
   Box,
@@ -19,12 +20,14 @@ import {
   useNavigate,
   useParams,
 } from "react-router";
+import ConfirmDialog from "../../components/ConfirmDialog";
 import { purchaseOrderDetailPath, ROUTES } from "../../config/routes";
 import { formatDate, formatDateTime, formatRupiah } from "../../lib/format";
 import DeliverSalesInvoiceDialog from "./DeliverSalesInvoiceDialog";
 import InvoicePrintActions from "./InvoicePrintActions";
+import InvoiceShareActions from "./InvoiceShareActions";
 import { getFulfillmentLabel, getPaymentLabel } from "./invoiceStatus";
-import { useSalesInvoice } from "./queries";
+import { useRegenerateLink, useSalesInvoice } from "./queries";
 import SalesInvoiceStatusChip from "./SalesInvoiceStatusChip";
 import VoidSalesInvoiceDialog from "./VoidSalesInvoiceDialog";
 
@@ -72,6 +75,8 @@ export default function SalesInvoiceDetailPage() {
   const [deliverOpen, setDeliverOpen] = useState(false);
   const [voidOpen, setVoidOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [regenerateOpen, setRegenerateOpen] = useState(false);
+  const regenerate = useRegenerateLink();
 
   const { data: invoice, isLoading, isError } = useSalesInvoice(id);
 
@@ -141,7 +146,12 @@ export default function SalesInvoiceDetailPage() {
         </Box>
       </Box>
 
-      <InvoicePrintActions invoice={invoice} variant="buttons" />
+      {/* kirim + cetak: sebaris di laptop, bertumpuk 2-2 di HP */}
+      <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mt: 2 }}>
+        <InvoiceShareActions invoice={invoice} variant="buttons" />
+        <InvoicePrintActions invoice={invoice} variant="buttons" />
+      </Box>
+
       {isVoided && (
         <Alert severity="warning" sx={{ mt: 2 }}>
           Dibatalkan {formatDate(invoice.voidedAt!)}: {invoice.voidReason}
@@ -262,8 +272,36 @@ export default function SalesInvoiceDetailPage() {
           >
             Batalkan
           </Button>
+          {invoice.number && (
+            <Button
+              size="small"
+              color="inherit"
+              startIcon={<RefreshOutlined />}
+              onClick={() => setRegenerateOpen(true)}
+              sx={{ ml: { sm: "auto" }, color: "text.secondary" }}
+            >
+              Buat link baru
+            </Button>
+          )}
         </Box>
       )}
+
+      <ConfirmDialog
+        open={regenerateOpen}
+        title="Buat link baru?"
+        message={`Link lama untuk ${invoice.number} langsung tidak bisa dibuka lagi. Kirim ulang link baru ke customer setelah ini.`}
+        confirmLabel="Buat link baru"
+        loading={regenerate.isPending}
+        onCancel={() => setRegenerateOpen(false)}
+        onConfirm={() =>
+          regenerate.mutate(invoice.id, {
+            onSuccess: () => {
+              setRegenerateOpen(false);
+              setNotice("Link baru dibuat, kirim ulang ke customer");
+            },
+          })
+        }
+      />
 
       {isScheduled && (
         <DeliverSalesInvoiceDialog

@@ -1,0 +1,150 @@
+import LinkOutlined from "@mui/icons-material/LinkOutlined";
+import PictureAsPdfOutlined from "@mui/icons-material/PictureAsPdfOutlined";
+import WhatsApp from "@mui/icons-material/WhatsApp";
+import {
+  Box,
+  Button,
+  IconButton,
+  Link,
+  Snackbar,
+  Tooltip,
+  Typography,
+} from "@mui/material";
+import { useState, type MouseEvent } from "react";
+import { Link as RouterLink } from "react-router";
+import { ROUTES } from "../../config/routes";
+import { canShareFiles } from "../../lib/share";
+import { whatsAppLink } from "../../lib/whatsapp";
+import { invoicePdfUrl } from "./api";
+import { invoicePdfFileName, linkMessage, pdfMessage } from "./invoiceMessage";
+import { useCompanyProfile } from "./queries";
+import type { SalesInvoice } from "./types";
+
+type Props = {
+  invoice: SalesInvoice;
+  // buttons = detail penjualan, icon = baris daftar penjualan
+  variant: "buttons" | "icon";
+};
+
+const NEW_TAB = { target: "_blank", rel: "noopener" };
+
+async function fetchPdf(invoice: SalesInvoice) {
+  const response = await fetch(invoicePdfUrl(invoice.id));
+  if (!response.ok) throw new Error("PDF gagal dibuat");
+  return response.blob();
+}
+
+export default function InvoiceShareActions({ invoice, variant }: Props) {
+  const profile = useCompanyProfile();
+  const [notice, setNotice] = useState<string | null>(null);
+
+  // belum punya nomor / batal / profil kosong → ga ada yang dikirim
+  if (!invoice.number || invoice.voidedAt || !profile.data) return null;
+
+  const phone = invoice.customer?.phone ?? invoice.customerPhone ?? "";
+  const linkHref = whatsAppLink(phone, linkMessage(invoice, profile.data.name));
+
+  // HP: menu Bagikan, laptop: buka chat + unduh PDF
+  async function sendPdf() {
+    if (canShareFiles) {
+      try {
+        const blob = await fetchPdf(invoice);
+        const file = new File([blob], invoicePdfFileName(invoice), {
+          type: "application/pdf",
+        });
+        await navigator.share({ files: [file], text: pdfMessage(invoice) });
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") {
+          return;
+        }
+        setNotice("Gagal menyiapkan PDF, coba lagi");
+      }
+      return;
+    }
+
+    // chat dibuka duluan (sebelum await) biar ga diblok popup blocker
+    const chatHref = whatsAppLink(phone, pdfMessage(invoice));
+    if (chatHref) window.open(chatHref, "_blank", "noopener");
+
+    try {
+      const blob = await fetchPdf(invoice);
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = invoicePdfFileName(invoice);
+      anchor.click();
+      URL.revokeObjectURL(url);
+      setNotice("PDF terunduh, lampirkan di chat WhatsApp");
+    } catch {
+      setNotice("Gagal mengunduh PDF, coba lagi");
+    }
+  }
+
+  if (variant === "icon") {
+    if (!linkHref) return null;
+    return (
+      <Tooltip title="Kirim link via WA">
+        <IconButton
+          size="small"
+          aria-label="Kirim link via WhatsApp"
+          href={linkHref}
+          {...NEW_TAB}
+          onClick={(event: MouseEvent) => event.stopPropagation()}
+          sx={{ color: "success.main" }}
+        >
+          <WhatsApp fontSize="small" />
+        </IconButton>
+      </Tooltip>
+    );
+  }
+
+  return (
+    <>
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: { xs: "1fr 1fr", sm: "auto auto" },
+          gap: 1,
+          width: { xs: "100%", sm: "auto" },
+        }}
+      >
+        <Button
+          variant="contained"
+          color="success"
+          startIcon={<LinkOutlined />}
+          href={linkHref ?? undefined}
+          disabled={!linkHref}
+          {...NEW_TAB}
+        >
+          Kirim link
+        </Button>
+        <Button
+          variant="contained"
+          color="success"
+          startIcon={<PictureAsPdfOutlined />}
+          onClick={sendPdf}
+          disabled={!linkHref}
+        >
+          Kirim PDF
+        </Button>
+      </Box>
+
+      {!linkHref && (
+        <Typography variant="body2" color="warning.main" sx={{ width: "100%" }}>
+          Nomor WA customer belum benar.{" "}
+          <Link component={RouterLink} to={ROUTES.customers}>
+            Edit customer
+          </Link>
+        </Typography>
+      )}
+
+      <Snackbar
+        open={notice !== null}
+        autoHideDuration={3000}
+        onClose={() => setNotice(null)}
+        message={notice}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+      />
+    </>
+  );
+}

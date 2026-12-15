@@ -30,7 +30,11 @@ export default function InvoicePrintActions({ invoice, variant }: Props) {
   if (!profile.data) {
     if (variant === "icons") return null;
     return (
-      <Alert severity="warning" icon={<WarningAmberOutlined />} sx={{ mt: 2 }}>
+      <Alert
+        severity="warning"
+        icon={<WarningAmberOutlined />}
+        sx={{ width: "100%" }}
+      >
         Isi Profil Perusahaan dulu untuk mencetak.{" "}
         <Link component={RouterLink} to={ROUTES.companyProfile}>
           Buka pengaturan
@@ -71,9 +75,8 @@ export default function InvoicePrintActions({ invoice, variant }: Props) {
       sx={{
         display: "grid",
         gridTemplateColumns: { xs: "1fr 1fr", sm: "auto auto" },
-        justifyContent: { sm: "start" },
         gap: 1,
-        mt: 2,
+        width: { xs: "100%", sm: "auto" },
       }}
     >
       <Button
