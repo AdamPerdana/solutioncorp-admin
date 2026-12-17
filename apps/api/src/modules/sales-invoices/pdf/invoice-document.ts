@@ -17,6 +17,9 @@ import {
   type InvoiceForPdf,
 } from "./pdf-parts.js";
 
+// judul + baris kedua kotak abu-abu (dipakai generator proforma juga)
+export type InvoiceHeader = { title: string; secondLine: Content | null };
+
 function secondLine(invoice: InvoiceForPdf): Content {
   const margin: Margins = [0, 8, 0, 0];
   if (invoice.voidedAt) {
@@ -81,9 +84,15 @@ function bottomSection(company: CompanyForPdf, showBank: boolean): Content {
   ];
 }
 
+// barang ketik bebas ga punya SKU
+function itemLabel(item: { sku: string; productName: string }) {
+  return item.sku ? `[${item.sku}] ${item.productName}` : item.productName;
+}
+
 export function buildInvoiceDocument(
   invoice: InvoiceForPdf,
   company: CompanyForPdf,
+  header: InvoiceHeader = { title: "INVOICE", secondLine: secondLine(invoice) },
 ): TDocumentDefinitions {
   const right = (text: string, bold = false, fontSize = 9): TableCell => ({
     text,
@@ -105,9 +114,9 @@ export function buildInvoiceDocument(
         : undefined,
     content: [
       companyHeader(company),
-      titleBand("INVOICE", `Nomor: ${invoice.number}`, [
+      titleBand(header.title, `Nomor: ${invoice.number}`, [
         { text: `Tanggal: ${longDate(invoice.date)}` },
-        secondLine(invoice),
+        ...(header.secondLine ? [header.secondLine] : []),
       ]),
 
       { text: "Tagihan Kepada:", fontSize: 9, margin: [0, 18, 0, 0] },
@@ -133,7 +142,7 @@ export function buildInvoiceDocument(
               right("Total", true),
             ],
             ...invoice.items.map((item): TableCell[] => [
-              { text: `[${item.sku}] ${item.productName}` },
+              { text: itemLabel(item) },
               { text: String(item.qty) },
               right(rupiah(item.price)),
               right(rupiah(item.subtotal)),

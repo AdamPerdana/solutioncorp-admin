@@ -1,16 +1,16 @@
 import { Alert, Stack, TextField } from "@mui/material";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { isAxiosError } from "axios";
 import { useState } from "react";
-import FormDialog from "../../components/FormDialog";
-import { createCustomer, updateCustomer } from "./api";
-import type { CreateCustomerInput, Customer } from "./types";
+import FormDialog from "./FormDialog";
+import { saveCustomer, type SavedCustomer } from "../lib/customers";
+import { getErrorMessage } from "../lib/errors";
 
 type Props = {
   open: boolean;
-  customer: Customer | null;
+  // null = customer baru
+  customer: SavedCustomer | null;
   onClose: () => void;
-  onSaved: (customer: Customer) => void;
+  onSaved: (customer: SavedCustomer) => void;
 };
 
 const emptyForm = {
@@ -20,7 +20,7 @@ const emptyForm = {
   defaultTermDays: "0",
 };
 
-function toForm(customer: Customer | null) {
+function toForm(customer: SavedCustomer | null) {
   if (!customer) return emptyForm;
 
   return {
@@ -31,15 +31,7 @@ function toForm(customer: Customer | null) {
   };
 }
 
-function getErrorMessage(error: unknown) {
-  if (isAxiosError(error)) {
-    const message = error.response?.data?.message;
-    if (Array.isArray(message)) return message.join(", ");
-    if (typeof message === "string") return message;
-  }
-  return "Gagal menyimpan customer, coba lagi.";
-}
-
+// dipakai menu Customer, POS, dan Proforma
 export default function CustomerFormDialog({
   open,
   customer,
@@ -51,10 +43,16 @@ export default function CustomerFormDialog({
   const isEdit = customer !== null;
 
   const mutation = useMutation({
-    mutationFn: (input: CreateCustomerInput) =>
-      customer ? updateCustomer(customer.id, input) : createCustomer(input),
+    mutationFn: () =>
+      saveCustomer(customer?.id ?? null, {
+        name: form.name.trim(),
+        phone: form.phone.trim(),
+        address: form.address.trim(),
+        defaultTermDays: Number(form.defaultTermDays),
+      }),
     onSuccess: (saved) => {
       queryClient.invalidateQueries({ queryKey: ["customers"] });
+      queryClient.invalidateQueries({ queryKey: ["customer-options"] });
       resetForm();
       onSaved(saved);
     },
@@ -74,15 +72,6 @@ export default function CustomerFormDialog({
     mutation.reset();
   }
 
-  function handleSubmit() {
-    mutation.mutate({
-      name: form.name.trim(),
-      phone: form.phone.trim(),
-      address: form.address.trim(),
-      defaultTermDays: term,
-    });
-  }
-
   function handleClose() {
     resetForm();
     onClose();
@@ -94,12 +83,17 @@ export default function CustomerFormDialog({
       title={isEdit ? "Edit Customer" : "Tambah Customer"}
       canSubmit={isValid}
       saving={mutation.isPending}
-      onSubmit={handleSubmit}
+      onSubmit={() => mutation.mutate()}
       onClose={handleClose}
     >
       <Stack spacing={2}>
         {mutation.isError && (
-          <Alert severity="error">{getErrorMessage(mutation.error)}</Alert>
+          <Alert severity="error">
+            {getErrorMessage(
+              mutation.error,
+              "Gagal menyimpan customer, coba lagi.",
+            )}
+          </Alert>
         )}
 
         <TextField

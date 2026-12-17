@@ -2,6 +2,7 @@ import { Alert, Box, Button, Paper, Typography } from "@mui/material";
 import { isAxiosError } from "axios";
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import CustomerFormDialog from "../../components/CustomerFormDialog";
 import { salesInvoiceDetailPath } from "../../config/routes";
 import { todayInJakarta } from "../../lib/dates";
 import PosCart from "./PosCart";
@@ -71,6 +72,7 @@ function getBlocker(form: PosFormState) {
 export default function PosPage() {
   const navigate = useNavigate();
   const [form, setForm] = useState<PosFormState>(initialForm);
+  const [addingCustomer, setAddingCustomer] = useState(false);
 
   const customers = useCustomerOptions();
   const suppliers = useSupplierOptions();
@@ -120,6 +122,7 @@ export default function PosPage() {
           customers={customers.data ?? []}
           value={form.customer}
           onChange={handleCustomerChange}
+          onAddNew={() => setAddingCustomer(true)}
         />
       </Paper>
 
@@ -182,6 +185,19 @@ export default function PosPage() {
           {mutation.isPending ? "Menyimpan..." : "Simpan"}
         </Button>
       </Box>
+
+      {/* customer baru langsung terpilih, ga usah pindah halaman */}
+      {addingCustomer && (
+        <CustomerFormDialog
+          open
+          customer={null}
+          onClose={() => setAddingCustomer(false)}
+          onSaved={(saved) => {
+            setAddingCustomer(false);
+            handleCustomerChange(saved);
+          }}
+        />
+      )}
     </Box>
   );
 }

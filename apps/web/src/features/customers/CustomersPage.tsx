@@ -10,9 +10,9 @@ import {
   Typography,
 } from "@mui/material";
 import { useState } from "react";
+import CustomerFormDialog from "../../components/CustomerFormDialog";
 import ConfirmDialog from "../../components/ConfirmDialog";
 import { useDebounce } from "../../lib/useDebounce";
-import CustomerFormDialog from "./CustomerFormDialog";
 import CustomersList from "./CustomersList";
 import { useCustomers, useToggleCustomerActive } from "./queries";
 import type { Customer, CustomerStatus } from "./types";
