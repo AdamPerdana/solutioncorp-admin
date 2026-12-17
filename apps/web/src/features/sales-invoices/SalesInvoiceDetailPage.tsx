@@ -24,7 +24,11 @@ import {
 import ConfirmDialog from "../../components/ConfirmDialog";
 import InvoiceShareActions from "../../components/InvoiceShareActions";
 import PayInvoiceDialog from "../../components/PayInvoiceDialog";
-import { purchaseOrderDetailPath, ROUTES } from "../../config/routes";
+import {
+  purchaseOrderDetailPath,
+  ROUTES,
+  type BackTo,
+} from "../../config/routes";
 import { formatDate, formatDateTime, formatRupiah } from "../../lib/format";
 import DeliverSalesInvoiceDialog from "./DeliverSalesInvoiceDialog";
 import InvoicePrintActions from "./InvoicePrintActions";
@@ -74,10 +78,18 @@ export default function SalesInvoiceDetailPage() {
   const params = useParams();
   const id = Number(params.id);
 
-  // titipan dari POS: baru disimpan → tampilkan banner
-  const [showCreated, setShowCreated] = useState(
-    Boolean(location.state?.justCreated),
-  );
+  // baru disimpan dari POS → popup sebentar + tombol kembali ke POS
+  const justCreated = Boolean(location.state?.justCreated);
+  const [showSaved, setShowSaved] = useState(justCreated);
+
+  // tombol kembali ikut halaman asal, default Daftar penjualan
+  const backTo: BackTo = justCreated
+    ? { path: ROUTES.pos, label: "Penjualan baru" }
+    : (location.state?.backTo ?? {
+        path: ROUTES.sales,
+        label: "Daftar penjualan",
+      });
+
   const [deliverOpen, setDeliverOpen] = useState(false);
   const [voidOpen, setVoidOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -105,31 +117,11 @@ export default function SalesInvoiceDetailPage() {
     <Box sx={{ maxWidth: 900 }}>
       <Button
         startIcon={<ArrowBackOutlined />}
-        onClick={() => navigate(ROUTES.sales)}
+        onClick={() => navigate(backTo.path)}
         sx={{ mb: 2 }}
       >
-        Daftar penjualan
+        {backTo.label}
       </Button>
-
-      {showCreated && (
-        <Alert
-          severity="success"
-          onClose={() => setShowCreated(false)}
-          sx={{ mb: 2 }}
-          action={
-            <Button
-              color="inherit"
-              size="small"
-              component={RouterLink}
-              to={ROUTES.pos}
-            >
-              Penjualan baru
-            </Button>
-          }
-        >
-          {isScheduled ? "Pesanan tersimpan" : "Penjualan tersimpan"}
-        </Alert>
-      )}
 
       <Box
         sx={{
@@ -368,10 +360,25 @@ export default function SalesInvoiceDetailPage() {
         onClose={() => setVoidOpen(false)}
         onVoided={() => {
           setVoidOpen(false);
-          setShowCreated(false);
+          setShowSaved(false);
           setNotice("Penjualan dibatalkan");
         }}
       />
+
+      <Snackbar
+        open={showSaved}
+        autoHideDuration={3000}
+        onClose={() => setShowSaved(false)}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+      >
+        <Alert
+          severity="success"
+          variant="filled"
+          onClose={() => setShowSaved(false)}
+        >
+          {isScheduled ? "Pesanan tersimpan" : "Penjualan tersimpan"}
+        </Alert>
+      </Snackbar>
 
       <Snackbar
         open={notice !== null}

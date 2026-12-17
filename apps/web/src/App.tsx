@@ -18,6 +18,7 @@ import SuppliersPage from "./features/suppliers/SuppliersPage";
 import DashboardLayout from "./layout/DashboardLayout";
 import CompanyProfilePage from "./features/company-profile/CompanyProfilePage";
 import PublicInvoicePage from "./features/public-invoice/PublicInvoicePage";
+import ReceivablesPage from "./features/receivables/ReceivablesPage";
 
 export default function App() {
   return (
@@ -56,6 +57,9 @@ export default function App() {
           <Route path={ROUTES.products} element={<ProductsPage />} />
           <Route path={ROUTES.stockCard} element={<StockCardPage />} />
           <Route path={ROUTES.stockOpname} element={<StockOpnamePage />} />
+
+          {/* KEUANGAN */}
+          <Route path={ROUTES.receivables} element={<ReceivablesPage />} />
 
           {/* KONTAK */}
           <Route path={ROUTES.customers} element={<CustomersPage />} />

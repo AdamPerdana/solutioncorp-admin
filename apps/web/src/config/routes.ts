@@ -48,3 +48,5 @@ export function purchaseOrderDetailPath(id: number) {
 export function salesInvoiceDetailPath(id: number) {
   return ROUTES.salesDetail.replace(":id", String(id));
 }
+
+export type BackTo = { path: string; label: string };

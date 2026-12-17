@@ -69,3 +69,69 @@ export function pdfMessage(invoice: ShareableInvoice) {
 export function invoicePdfFileName(invoice: ShareableInvoice) {
   return `${invoice.number!.replaceAll("/", "-")} ${invoice.customerName}.pdf`;
 }
+
+// data invoice buat pesan tagihan
+export type CollectionInvoice = {
+  number: string;
+  publicToken: string;
+  date: string;
+  dueDate: string;
+  paymentMethod: "TUNAI" | "TEMPO";
+  termDays: number;
+  total: number;
+};
+
+type CompanyForMessage = {
+  name: string;
+  bankName: string;
+  bankAccount: string;
+  bankHolder: string;
+};
+
+// COD → tanggal kirim, tempo → tanggal jatuh tempo
+function collectionLine(invoice: CollectionInvoice) {
+  if (invoice.paymentMethod === "TUNAI") {
+    return `dikirim ${longDate(invoice.date)}`;
+  }
+  return `jatuh tempo ${longDate(invoice.dueDate)}`;
+}
+
+// pesan "Tagih": tempo > 1 hari → pengingat, COD / tempo 1 hari → halus
+export function collectionMessage(
+  customerName: string,
+  invoices: CollectionInvoice[],
+  company: CompanyForMessage,
+) {
+  const isReminder = invoices.some(
+    (invoice) => invoice.paymentMethod === "TEMPO" && invoice.termDays > 1,
+  );
+  const opening = isReminder
+    ? "Kami ingin mengingatkan invoice berikut yang sudah jatuh tempo:"
+    : "Berikut invoice yang menunggu pembayaran:";
+  const total = invoices.reduce((sum, invoice) => sum + invoice.total, 0);
+
+  const lines = invoices.flatMap((invoice, index) => [
+    `${index + 1}. ${invoice.number}`,
+    `   ${formatRupiah(invoice.total)} · ${collectionLine(invoice)}`,
+    `   Lihat invoice: ${publicInvoiceUrl(invoice.publicToken)}`,
+    "",
+  ]);
+
+  return [
+    `Halo ${customerName},`,
+    "",
+    opening,
+    "",
+    ...lines,
+    `Total: ${formatRupiah(total)}`,
+    "",
+    "Pembayaran via transfer:",
+    `${company.bankName} ${company.bankAccount}`,
+    `a/n ${company.bankHolder}`,
+    "",
+    "Apabila pembayaran sudah dilakukan, mohon kirimkan bukti transfernya melalui chat ini.",
+    "",
+    "Terima kasih,",
+    company.name,
+  ].join("\n");
+}

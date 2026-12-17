@@ -28,8 +28,8 @@ type Props = {
   invoice: ShareableInvoice;
   // telepon customer terbaru (pemanggil yang tentukan)
   phone: string | null;
-  // buttons = detail penjualan, icon = baris daftar penjualan
-  variant: "buttons" | "icon";
+  // buttons = detail penjualan, small = kartu piutang, icon = baris daftar
+  variant: "buttons" | "small" | "icon";
 };
 
 const NEW_TAB = { target: "_blank", rel: "noopener" };
@@ -107,6 +107,39 @@ export default function InvoiceShareActions({
           <WhatsApp fontSize="small" />
         </IconButton>
       </Tooltip>
+    );
+  }
+
+  if (variant === "small") {
+    return (
+      <>
+        <Button
+          size="small"
+          color="success"
+          startIcon={<LinkOutlined />}
+          href={linkHref ?? undefined}
+          disabled={!linkHref}
+          {...NEW_TAB}
+        >
+          Kirim link
+        </Button>
+        <Button
+          size="small"
+          color="success"
+          startIcon={<PictureAsPdfOutlined />}
+          onClick={sendPdf}
+          disabled={!linkHref}
+        >
+          Kirim PDF
+        </Button>
+        <Snackbar
+          open={notice !== null}
+          autoHideDuration={3000}
+          onClose={() => setNotice(null)}
+          message={notice}
+          anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+        />
+      </>
     );
   }
 
