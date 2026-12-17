@@ -44,6 +44,7 @@ export default function MarketplacePage() {
   const [date, setDate] = useState(today);
   const [confirming, setConfirming] = useState(false);
   const [settled, setSettled] = useState<SettledInvoice[]>([]);
+  const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const cart = useCart();
@@ -70,12 +71,6 @@ export default function MarketplacePage() {
     if (!line.supplier) inCart.set(line.product.id, line.qty);
   }
 
-  const warehouseQty = lines
-    .filter((line) => !line.supplier)
-    .reduce((sum, line) => sum + line.qty, 0);
-  const supplierNames = [
-    ...new Set(lines.flatMap((line) => line.supplier?.name ?? [])),
-  ];
   const short = lines.find(
     (line) => !line.supplier && line.qty > line.product.stock,
   );
@@ -84,16 +79,6 @@ export default function MarketplacePage() {
   if (lines.length === 0) blocker = "Keranjang masih kosong";
   else if (short) blocker = `Stok ${short.product.name} tidak cukup`;
   else if (!date || date > today) blocker = "Cek tanggal rekap";
-
-  const parts = [];
-  if (warehouseQty > 0) {
-    parts.push(`1 rekap gudang (${warehouseQty} pcs, stok berkurang)`);
-  }
-  if (supplierNames.length > 0) {
-    parts.push(
-      `${supplierNames.length} rekap dropship + hutang ke ${supplierNames.join(", ")}`,
-    );
-  }
 
   return (
     <Box>
@@ -215,8 +200,7 @@ export default function MarketplacePage() {
       <ConfirmDialog
         open={confirming}
         title={`Rekap ${date ? formatDate(date) : ""}`}
-        message={`Semua penjualan marketplace di keranjang akan di simpan
-        dengan total ${formatRupiah(total)}.`}
+        message={`Semua penjualan marketplace di keranjang akan disimpan dengan total ${formatRupiah(total)}.`}
         confirmLabel="Konfirmasi & simpan"
         loading={settleMutation.isPending}
         onCancel={() => setConfirming(false)}
@@ -224,6 +208,7 @@ export default function MarketplacePage() {
           settleMutation.mutate(date, {
             onSuccess: (invoices) => {
               setSettled(invoices);
+              setNotice("Rekap berhasil disimpan");
               setConfirming(false);
               setDate(todayInJakarta());
             },
@@ -234,6 +219,21 @@ export default function MarketplacePage() {
           })
         }
       />
+
+      <Snackbar
+        open={notice !== null}
+        autoHideDuration={3000}
+        onClose={() => setNotice(null)}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+      >
+        <Alert
+          severity="success"
+          variant="filled"
+          onClose={() => setNotice(null)}
+        >
+          {notice}
+        </Alert>
+      </Snackbar>
 
       <Snackbar
         open={error !== null}
