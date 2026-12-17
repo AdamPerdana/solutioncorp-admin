@@ -11,7 +11,8 @@ import { isAxiosError } from "axios";
 import { useState, type FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { ROUTES } from "../../config/routes";
-import { useLogin } from "./queries";
+import { DEFAULT_APP_NAME } from "../../lib/companyProfile";
+import { useLogin, usePublicCompanyName } from "./queries";
 
 // 429 = kebanyakan percobaan (rate limit), sisanya anggap salah password
 function getLoginError(error: unknown) {
@@ -25,6 +26,7 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const loginMutation = useLogin();
+  const companyName = usePublicCompanyName();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
 
@@ -53,7 +55,9 @@ export default function LoginPage() {
       }}
     >
       <Paper sx={{ width: "100%", maxWidth: 380, p: 4 }}>
-        <Typography variant="h5">Solution Corp</Typography>
+        <Typography variant="h5">
+          {companyName.data || DEFAULT_APP_NAME}
+        </Typography>
         <Typography variant="body2" sx={{ color: "text.secondary", mb: 3 }}>
           Masuk ke dashboard admin
         </Typography>

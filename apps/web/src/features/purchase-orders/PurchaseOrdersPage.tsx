@@ -1,13 +1,7 @@
 import AddOutlined from "@mui/icons-material/AddOutlined";
-import {
-  Box,
-  Button,
-  TextField,
-  ToggleButton,
-  ToggleButtonGroup,
-  Typography,
-} from "@mui/material";
+import { Box, Button, TextField, Typography } from "@mui/material";
 import { useState } from "react";
+import FilterSelect from "../../components/FilterSelect";
 import { useNavigate } from "react-router";
 import { purchaseOrderDetailPath, ROUTES } from "../../config/routes";
 import { useDebounce } from "../../lib/useDebounce";
@@ -92,27 +86,21 @@ export default function PurchaseOrdersPage() {
           sx={{ width: { xs: "100%", sm: 280 } }}
         />
 
-        {/* HP: 4 tombol dibagi rata selebar layar */}
-        <ToggleButtonGroup
+        <FilterSelect<PurchaseOrderStatus>
+          label="Status"
           value={status}
-          exclusive
-          size="small"
-          sx={{
-            width: { xs: "100%", sm: "auto" },
-            "& .MuiToggleButton-root": { flex: { xs: 1, sm: "none" } },
+          options={[
+            { value: "all", label: "Semua" },
+            { value: "unpaid", label: "Hutang" },
+            { value: "paid", label: "Lunas" },
+            { value: "void", label: "Batal" },
+          ]}
+          onChange={(value) => {
+            setStatus(value);
+            setPage(1);
           }}
-          onChange={(_, value) => {
-            if (value) {
-              setStatus(value);
-              setPage(1);
-            }
-          }}
-        >
-          <ToggleButton value="all">Semua</ToggleButton>
-          <ToggleButton value="unpaid">Hutang</ToggleButton>
-          <ToggleButton value="paid">Lunas</ToggleButton>
-          <ToggleButton value="void">Batal</ToggleButton>
-        </ToggleButtonGroup>
+          sx={{ width: { xs: "100%", sm: "auto" } }}
+        />
       </Box>
 
       {content}

@@ -5,11 +5,10 @@ import {
   Button,
   Snackbar,
   TextField,
-  ToggleButton,
-  ToggleButtonGroup,
   Typography,
 } from "@mui/material";
 import { useState } from "react";
+import FilterSelect from "../../components/FilterSelect";
 import ConfirmDialog from "../../components/ConfirmDialog";
 import { useDebounce } from "../../lib/useDebounce";
 import ProductFormDialog from "./ProductFormDialog";
@@ -21,7 +20,7 @@ type Notice = { message: string; severity: "success" | "error" };
 
 export default function ProductsPage() {
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState<ProductStatus>("all");
+  const [status, setStatus] = useState<ProductStatus>("active");
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Product | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -120,23 +119,17 @@ export default function ProductsPage() {
           sx={{ width: { xs: "100%", sm: 280 } }}
         />
 
-        {/* HP: 3 tombol dibagi rata selebar layar */}
-        <ToggleButtonGroup
+        <FilterSelect<ProductStatus>
+          label="Status"
           value={status}
-          exclusive
-          size="small"
-          sx={{
-            width: { xs: "100%", sm: "auto" },
-            "& .MuiToggleButton-root": { flex: { xs: 1, sm: "none" } },
-          }}
-          onChange={(_, value) => {
-            if (value) setStatus(value);
-          }}
-        >
-          <ToggleButton value="all">Semua</ToggleButton>
-          <ToggleButton value="active">Aktif</ToggleButton>
-          <ToggleButton value="inactive">Nonaktif</ToggleButton>
-        </ToggleButtonGroup>
+          options={[
+            { value: "active", label: "Aktif" },
+            { value: "inactive", label: "Nonaktif" },
+            { value: "all", label: "Semua" },
+          ]}
+          onChange={setStatus}
+          sx={{ width: { xs: "100%", sm: "auto" } }}
+        />
       </Box>
 
       {content}

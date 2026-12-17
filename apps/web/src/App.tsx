@@ -28,6 +28,8 @@ import ProfitLossPage from "./features/reports/ProfitLossPage";
 import SalesReportPage from "./features/reports/SalesReportPage";
 import AgingReportPage from "./features/reports/AgingReportPage";
 import InventoryValuePage from "./features/reports/InventoryValuePage";
+import AdminsPage from "./features/admins/AdminsPage";
+import SetupPage from "./features/opening-balances/SetupPage";
 import ExpenseCategoriesPage from "./features/expenses/ExpenseCategoriesPage";
 
 export default function App() {
@@ -98,6 +100,8 @@ export default function App() {
             path={ROUTES.expenseCategories}
             element={<ExpenseCategoriesPage />}
           />
+          <Route path={ROUTES.adminAccounts} element={<AdminsPage />} />
+          <Route path={ROUTES.initialSetup} element={<SetupPage />} />
 
           {/* Halaman yang belum dibuat */}
           <Route path="*" element={<ComingSoon />} />

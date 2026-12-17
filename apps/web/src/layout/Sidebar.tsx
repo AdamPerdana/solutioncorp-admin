@@ -1,4 +1,5 @@
 import {
+  Alert,
   Box,
   Button,
   List,
@@ -6,6 +7,7 @@ import {
   ListItemIcon,
   ListItemText,
   ListSubheader,
+  Snackbar,
   Typography,
 } from "@mui/material";
 import type { SvgIconComponent } from "@mui/icons-material";
@@ -17,6 +19,7 @@ import CategoryOutlined from "@mui/icons-material/CategoryOutlined";
 import DashboardOutlined from "@mui/icons-material/DashboardOutlined";
 import FactCheckOutlined from "@mui/icons-material/FactCheckOutlined";
 import Inventory2Outlined from "@mui/icons-material/Inventory2Outlined";
+import KeyOutlined from "@mui/icons-material/KeyOutlined";
 import ListAltOutlined from "@mui/icons-material/ListAltOutlined";
 import LocalShippingOutlined from "@mui/icons-material/LocalShippingOutlined";
 import LogoutOutlined from "@mui/icons-material/LogoutOutlined";
@@ -33,15 +36,19 @@ import StorefrontOutlined from "@mui/icons-material/StorefrontOutlined";
 import TrendingUpOutlined from "@mui/icons-material/TrendingUpOutlined";
 import TuneOutlined from "@mui/icons-material/TuneOutlined";
 import WarehouseOutlined from "@mui/icons-material/WarehouseOutlined";
+import { useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router";
 import { ROUTES } from "../config/routes";
+import ChangePasswordDialog from "../features/admins/ChangePasswordDialog";
 import { useLogout, useMe } from "../features/auth/queries";
+import { useCompanyName } from "../lib/companyProfile";
 import { useDeliveriesCount } from "../features/deliveries/queries";
 
 type MenuItem = {
   label: string;
   path: string;
   icon: SvgIconComponent;
+  masterOnly?: boolean;
 };
 
 type MenuSection = {
@@ -150,6 +157,7 @@ const menuSections: MenuSection[] = [
         label: "Akun Admin",
         path: ROUTES.adminAccounts,
         icon: ManageAccountsOutlined,
+        masterOnly: true,
       },
       {
         label: "Kategori Biaya",
@@ -201,6 +209,9 @@ export default function Sidebar({ onNavigate }: SidebarProps) {
   const navigate = useNavigate();
   const { data: admin } = useMe();
   const logoutMutation = useLogout();
+  const companyName = useCompanyName();
+  const [changingPassword, setChangingPassword] = useState(false);
+  const [passwordChanged, setPasswordChanged] = useState(false);
 
   function handleLogout() {
     logoutMutation.mutate(undefined, {
@@ -213,7 +224,7 @@ export default function Sidebar({ onNavigate }: SidebarProps) {
       {/* Logo */}
       <Box sx={{ px: 2.5, py: 2.5, borderBottom: 1, borderColor: "divider" }}>
         <Typography variant="h6" sx={{ fontSize: 16, lineHeight: 1.2 }}>
-          Solution Corp
+          {companyName}
         </Typography>
         <Typography variant="caption" sx={{ color: "text.secondary" }}>
           Admin
@@ -245,66 +256,92 @@ export default function Sidebar({ onNavigate }: SidebarProps) {
               ) : undefined
             }
           >
-            {section.items.map((item) => {
-              const active = isMenuActive(pathname, item.path);
-              const Icon = item.icon;
+            {section.items
+              .filter((item) => !item.masterOnly || admin?.isMaster)
+              .map((item) => {
+                const active = isMenuActive(pathname, item.path);
+                const Icon = item.icon;
 
-              return (
-                <ListItemButton
-                  key={item.path}
-                  component={NavLink}
-                  to={item.path}
-                  selected={active}
-                  onClick={onNavigate}
-                  sx={{
-                    borderRadius: 2,
-                    "&.Mui-selected": { bgcolor: "rgba(62,157,217,0.14)" },
-                  }}
-                >
-                  <ListItemIcon
+                return (
+                  <ListItemButton
+                    key={item.path}
+                    component={NavLink}
+                    to={item.path}
+                    selected={active}
+                    onClick={onNavigate}
                     sx={{
-                      minWidth: 36,
-                      color: active ? "primary.main" : "text.secondary",
+                      borderRadius: 2,
+                      "&.Mui-selected": { bgcolor: "rgba(62,157,217,0.14)" },
                     }}
                   >
-                    <Icon fontSize="small" />
-                  </ListItemIcon>
-                  <ListItemText
-                    primary={item.label}
-                    slotProps={{
-                      primary: { sx: { fontWeight: active ? 600 : 400 } },
-                    }}
-                  />
-                  {item.path === ROUTES.deliveries && <DeliveriesBadge />}
-                </ListItemButton>
-              );
-            })}
+                    <ListItemIcon
+                      sx={{
+                        minWidth: 36,
+                        color: active ? "primary.main" : "text.secondary",
+                      }}
+                    >
+                      <Icon fontSize="small" />
+                    </ListItemIcon>
+                    <ListItemText
+                      primary={item.label}
+                      slotProps={{
+                        primary: { sx: { fontWeight: active ? 600 : 400 } },
+                      }}
+                    />
+                    {item.path === ROUTES.deliveries && <DeliveriesBadge />}
+                  </ListItemButton>
+                );
+              })}
           </List>
         ))}
       </Box>
 
       {/* Admin yang login + Logout */}
       <Box sx={{ px: 2.5, py: 2, borderTop: 1, borderColor: "divider" }}>
-        <Typography variant="body2" sx={{ fontWeight: 600 }} noWrap>
+        <Typography variant="body2" sx={{ fontWeight: 600, mb: 1 }} noWrap>
           {admin?.name}
         </Typography>
-        <Typography
-          variant="caption"
-          sx={{ color: "text.secondary", display: "block", mb: 1 }}
-          noWrap
-        >
-          @{admin?.username}
-        </Typography>
-        <Button
-          size="small"
-          color="inherit"
-          startIcon={<LogoutOutlined />}
-          onClick={handleLogout}
-          disabled={logoutMutation.isPending}
-        >
-          Logout
-        </Button>
+        <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
+          <Button
+            size="small"
+            color="inherit"
+            startIcon={<KeyOutlined />}
+            onClick={() => setChangingPassword(true)}
+          >
+            Ganti password
+          </Button>
+          <Button
+            size="small"
+            color="inherit"
+            startIcon={<LogoutOutlined />}
+            onClick={handleLogout}
+            disabled={logoutMutation.isPending}
+          >
+            Logout
+          </Button>
+        </Box>
       </Box>
+
+      {changingPassword && (
+        <ChangePasswordDialog
+          onClose={() => setChangingPassword(false)}
+          onSaved={() => {
+            setChangingPassword(false);
+            setPasswordChanged(true);
+          }}
+        />
+      )}
+
+      <Snackbar
+        open={passwordChanged}
+        autoHideDuration={3000}
+        onClose={() => setPasswordChanged(false)}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+      >
+        <Alert severity="success" variant="filled">
+          Password diganti
+        </Alert>
+      </Snackbar>
     </Box>
   );
 }

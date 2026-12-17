@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getMe, login, logout } from "./api";
+import { getMe, getPublicCompanyName, login, logout } from "./api";
 
 const meQueryKey = ["auth", "me"];
 
@@ -33,5 +33,12 @@ export function useLogout() {
     onSuccess: () => {
       queryClient.clear();
     },
+  });
+}
+
+export function usePublicCompanyName() {
+  return useQuery({
+    queryKey: ["public-company-name"],
+    queryFn: getPublicCompanyName,
   });
 }

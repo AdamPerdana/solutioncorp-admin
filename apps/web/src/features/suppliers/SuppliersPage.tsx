@@ -5,11 +5,10 @@ import {
   Button,
   Snackbar,
   TextField,
-  ToggleButton,
-  ToggleButtonGroup,
   Typography,
 } from "@mui/material";
 import { useState } from "react";
+import FilterSelect from "../../components/FilterSelect";
 import ConfirmDialog from "../../components/ConfirmDialog";
 import { useDebounce } from "../../lib/useDebounce";
 import SupplierFormDialog from "./SupplierFormDialog";
@@ -22,7 +21,7 @@ type Notice = { message: string; severity: "success" | "error" };
 export default function SuppliersPage() {
   // filter & pagination
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState<SupplierStatus>("all");
+  const [status, setStatus] = useState<SupplierStatus>("active");
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(20);
 
@@ -142,26 +141,20 @@ export default function SuppliersPage() {
           sx={{ width: { xs: "100%", sm: 280 } }}
         />
 
-        {/* HP: 3 tombol dibagi rata selebar layar */}
-        <ToggleButtonGroup
+        <FilterSelect<SupplierStatus>
+          label="Status"
           value={status}
-          exclusive
-          size="small"
-          sx={{
-            width: { xs: "100%", sm: "auto" },
-            "& .MuiToggleButton-root": { flex: { xs: 1, sm: "none" } },
+          options={[
+            { value: "active", label: "Aktif" },
+            { value: "inactive", label: "Nonaktif" },
+            { value: "all", label: "Semua" },
+          ]}
+          onChange={(value) => {
+            setStatus(value);
+            setPage(1);
           }}
-          onChange={(_, value) => {
-            if (value) {
-              setStatus(value);
-              setPage(1);
-            }
-          }}
-        >
-          <ToggleButton value="all">Semua</ToggleButton>
-          <ToggleButton value="active">Aktif</ToggleButton>
-          <ToggleButton value="inactive">Nonaktif</ToggleButton>
-        </ToggleButtonGroup>
+          sx={{ width: { xs: "100%", sm: "auto" } }}
+        />
       </Box>
 
       {content}

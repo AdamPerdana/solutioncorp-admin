@@ -1,15 +1,11 @@
-import {
-  Box,
-  Paper,
-  ToggleButton,
-  ToggleButtonGroup,
-  Typography,
-} from "@mui/material";
+import { Box, Paper, Typography } from "@mui/material";
 import { useState } from "react";
+import { useSearchParams } from "react-router";
 import { formatRupiah } from "../../lib/format";
 import { percent } from "./format";
-import PeriodFilter from "./PeriodFilter";
-import { presetPeriod } from "./periods";
+import FilterSelect from "../../components/FilterSelect";
+import PeriodFilter from "../../components/PeriodFilter";
+import { periodFromParams } from "../../lib/periods";
 import { useSalesReport } from "./queries";
 import type { SalesGroup } from "./types";
 
@@ -37,36 +33,33 @@ const GROUP_LABEL: Record<SalesGroup, string> = {
 };
 
 export default function SalesReportPage() {
-  const [period, setPeriod] = useState(() => presetPeriod("month"));
-  const [groupBy, setGroupBy] = useState<SalesGroup>("product");
+  // dari Dashboard "Lihat semua" bawa ?groupBy=&from=&to=
+  const [params] = useSearchParams();
+  const [initial] = useState(() => periodFromParams(params, "month"));
+  const [period, setPeriod] = useState(initial.period);
+  const [groupBy, setGroupBy] = useState<SalesGroup>(
+    params.get("groupBy") === "customer" ? "customer" : "product",
+  );
   const { data, isLoading, isError } = useSalesReport(period, groupBy);
 
   return (
     <Box sx={{ maxWidth: 1000 }}>
       <Typography variant="h4">Laporan Penjualan</Typography>
 
-      <Box
-        sx={{
-          display: "flex",
-          flexDirection: { xs: "column", md: "row" },
-          gap: 1.5,
-          my: 2,
-        }}
-      >
-        <ToggleButtonGroup
-          exclusive
-          size="small"
+      <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2, my: 2 }}>
+        <FilterSelect
           value={groupBy}
-          onChange={(_, next: SalesGroup | null) => next && setGroupBy(next)}
-          sx={{ "& .MuiToggleButton-root": { flex: { xs: 1, md: "none" } } }}
-        >
-          {(Object.keys(GROUP_LABEL) as SalesGroup[]).map((key) => (
-            <ToggleButton key={key} value={key}>
-              Per {GROUP_LABEL[key].toLowerCase()}
-            </ToggleButton>
-          ))}
-        </ToggleButtonGroup>
-        <PeriodFilter value={period} onChange={setPeriod} />
+          options={(Object.keys(GROUP_LABEL) as SalesGroup[]).map((key) => ({
+            value: key,
+            label: `Per ${GROUP_LABEL[key].toLowerCase()}`,
+          }))}
+          onChange={setGroupBy}
+        />
+        <PeriodFilter
+          value={period}
+          onChange={setPeriod}
+          initialPreset={initial.preset}
+        />
       </Box>
 
       {isLoading && <Typography>Memuat laporan...</Typography>}

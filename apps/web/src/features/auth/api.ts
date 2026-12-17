@@ -14,3 +14,11 @@ export async function getMe() {
   const response = await api.get<Admin>("/auth/me");
   return response.data;
 }
+
+// cuma nama, dipakai halaman login sebelum masuk
+export async function getPublicCompanyName() {
+  const response = await api.get<{ name: string | null }>(
+    "/public/company-name",
+  );
+  return response.data.name;
+}

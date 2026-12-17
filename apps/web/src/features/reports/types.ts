@@ -1,4 +1,6 @@
-export type Period = { from: string; to: string };
+import type { Period } from "../../lib/periods";
+
+export type { Period };
 
 export type ChannelAmount = { pos: number; marketplace: number; total: number };
 
