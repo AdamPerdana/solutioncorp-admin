@@ -19,6 +19,8 @@ type Props = {
   saving: boolean;
   onSubmit: () => void;
   onClose: () => void;
+  // ganti tulisan Batal, misal jadi Selesai
+  closeLabel?: string;
   children: ReactNode;
 };
 
@@ -31,6 +33,7 @@ export default function FormDialog({
   saving,
   onSubmit,
   onClose,
+  closeLabel,
   children,
 }: Props) {
   const theme = useTheme();
@@ -59,9 +62,15 @@ export default function FormDialog({
             borderColor: "divider",
           }}
         >
-          <IconButton aria-label="Tutup" onClick={onClose} disabled={saving}>
-            <CloseOutlined />
-          </IconButton>
+          {closeLabel ? (
+            <Button onClick={onClose} disabled={saving}>
+              {closeLabel}
+            </Button>
+          ) : (
+            <IconButton aria-label="Tutup" onClick={onClose} disabled={saving}>
+              <CloseOutlined />
+            </IconButton>
+          )}
           <Box component="span" sx={{ flex: 1 }}>
             {title}
           </Box>
@@ -80,7 +89,7 @@ export default function FormDialog({
       {!isPhone && (
         <DialogActions>
           <Button onClick={onClose} disabled={saving}>
-            Batal
+            {closeLabel ?? "Batal"}
           </Button>
           <Button
             variant="contained"
