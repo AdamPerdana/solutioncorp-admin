@@ -67,7 +67,7 @@ export default function ReceivablesPage() {
   } else if (data.customers.length === 0) {
     content = (
       <Typography color="text.secondary">
-        {type === "all" ? "Tidak ada piutang 🎉" : "Tidak ada di kategori ini"}
+        {type === "all" ? "Tidak ada piutang" : "Tidak ada di kategori ini"}
       </Typography>
     );
   } else {

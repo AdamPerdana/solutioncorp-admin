@@ -36,6 +36,7 @@ import WarehouseOutlined from "@mui/icons-material/WarehouseOutlined";
 import { NavLink, useLocation, useNavigate } from "react-router";
 import { ROUTES } from "../config/routes";
 import { useLogout, useMe } from "../features/auth/queries";
+import { useDeliveriesCount } from "../features/deliveries/queries";
 
 type MenuItem = {
   label: string;
@@ -160,6 +161,34 @@ const menuSections: MenuSection[] = [
   },
 ];
 
+// angka di menu Pengiriman: telat + hari ini, merah kalau ada yang telat
+function DeliveriesBadge() {
+  const { data } = useDeliveriesCount();
+  if (!data) return null;
+
+  const count = data.overdue + data.today;
+  if (count === 0) return null;
+
+  return (
+    <Box
+      component="span"
+      sx={{
+        bgcolor: data.overdue > 0 ? "error.main" : "primary.main",
+        color: "common.white",
+        borderRadius: 10,
+        px: 0.75,
+        minWidth: 20,
+        textAlign: "center",
+        fontSize: 11,
+        fontWeight: 600,
+        lineHeight: "20px",
+      }}
+    >
+      {count}
+    </Box>
+  );
+}
+
 function isMenuActive(pathname: string, menuPath: string) {
   if (menuPath === ROUTES.dashboard) {
     return pathname === ROUTES.dashboard;
@@ -246,6 +275,7 @@ export default function Sidebar({ onNavigate }: SidebarProps) {
                       primary: { sx: { fontWeight: active ? 600 : 400 } },
                     }}
                   />
+                  {item.path === ROUTES.deliveries && <DeliveriesBadge />}
                 </ListItemButton>
               );
             })}

@@ -22,6 +22,7 @@ import {
   useParams,
 } from "react-router";
 import ConfirmDialog from "../../components/ConfirmDialog";
+import DeliverInvoiceDialog from "../../components/DeliverInvoiceDialog";
 import InvoiceShareActions from "../../components/InvoiceShareActions";
 import PayInvoiceDialog from "../../components/PayInvoiceDialog";
 import {
@@ -30,10 +31,10 @@ import {
   type BackTo,
 } from "../../config/routes";
 import { formatDate, formatDateTime, formatRupiah } from "../../lib/format";
-import DeliverSalesInvoiceDialog from "./DeliverSalesInvoiceDialog";
 import InvoicePrintActions from "./InvoicePrintActions";
 import { getFulfillmentLabel, getPaymentLabel } from "./invoiceStatus";
 import {
+  useDeliverSalesInvoice,
   usePaySalesInvoice,
   useRegenerateLink,
   useSalesInvoice,
@@ -91,6 +92,7 @@ export default function SalesInvoiceDetailPage() {
       });
 
   const [deliverOpen, setDeliverOpen] = useState(false);
+  const deliver = useDeliverSalesInvoice();
   const [voidOpen, setVoidOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [regenerateOpen, setRegenerateOpen] = useState(false);
@@ -342,15 +344,31 @@ export default function SalesInvoiceDetailPage() {
         }
       />
 
-      {isScheduled && (
-        <DeliverSalesInvoiceDialog
-          open={deliverOpen}
-          invoice={invoice}
-          onClose={() => setDeliverOpen(false)}
-          onDelivered={(saved) => {
-            setDeliverOpen(false);
-            setNotice(`Terkirim · ${saved.number}`);
+      {isScheduled && deliverOpen && (
+        <DeliverInvoiceDialog
+          open
+          order={{
+            customerName: invoice.customerName,
+            total: invoice.total,
+            isPaid: invoice.paidAt !== null,
           }}
+          loading={deliver.isPending}
+          error={deliver.error}
+          onClose={() => {
+            setDeliverOpen(false);
+            deliver.reset();
+          }}
+          onConfirm={(input) =>
+            deliver.mutate(
+              { id: invoice.id, input },
+              {
+                onSuccess: (saved) => {
+                  setDeliverOpen(false);
+                  setNotice(`Terkirim · ${saved.number}`);
+                },
+              },
+            )
+          }
         />
       )}
 

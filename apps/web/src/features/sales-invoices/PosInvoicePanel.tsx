@@ -99,7 +99,9 @@ export default function PosInvoicePanel({ value, suppliers, onChange }: Props) {
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 2.5 }}>
       <TextField
-        label="Tanggal nota"
+        label={
+          value.fulfillment === "SCHEDULED" ? "Rencana kirim" : "Tanggal nota"
+        }
         type="date"
         required
         value={value.date}
