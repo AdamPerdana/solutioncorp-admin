@@ -1,6 +1,5 @@
 import LinkOutlined from "@mui/icons-material/LinkOutlined";
 import PictureAsPdfOutlined from "@mui/icons-material/PictureAsPdfOutlined";
-import WhatsApp from "@mui/icons-material/WhatsApp";
 import {
   Box,
   Button,
@@ -95,7 +94,7 @@ export default function InvoiceShareActions({
   if (variant === "icon") {
     if (!linkHref) return null;
     return (
-      <Tooltip title="Kirim link via WA">
+      <Tooltip title="Kirim link">
         <IconButton
           size="small"
           aria-label="Kirim link via WhatsApp"
@@ -104,7 +103,7 @@ export default function InvoiceShareActions({
           onClick={(event: MouseEvent) => event.stopPropagation()}
           sx={{ color: "success.main" }}
         >
-          <WhatsApp fontSize="small" />
+          <LinkOutlined fontSize="small" />
         </IconButton>
       </Tooltip>
     );
