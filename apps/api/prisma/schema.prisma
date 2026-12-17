@@ -92,10 +92,11 @@ model PurchaseOrder {
   supplier     Supplier @relation(fields: [supplierId], references: [id])
   supplierName String   @db.VarChar(150)
 
-  date          DateTime      @db.Date
-  paymentMethod PaymentMethod @default(TEMPO)
-  paidAt        DateTime?
-  total         Int
+  date            DateTime      @db.Date
+  paymentMethod   PaymentMethod @default(TEMPO)
+  paidAt          DateTime?
+  paymentQueuedAt DateTime?
+  total           Int
 
   isDropship     Boolean       @default(false)
   salesInvoiceId Int?          @unique
