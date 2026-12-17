@@ -10,8 +10,8 @@ import {
   Typography,
 } from "@mui/material";
 import { useState } from "react";
-import { useNavigate, useParams } from "react-router";
-import { ROUTES } from "../../config/routes";
+import { useLocation, useNavigate, useParams } from "react-router";
+import { ROUTES, type BackTo } from "../../config/routes";
 import { formatDate, formatRupiah } from "../../lib/format";
 import PurchaseOrderStatusChip from "./PurchaseOrderStatusChip";
 import { usePurchaseOrder } from "./queries";
@@ -19,8 +19,15 @@ import VoidPurchaseOrderDialog from "./VoidPurchaseOrderDialog";
 
 export default function PurchaseOrderDetailPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const params = useParams();
   const id = Number(params.id);
+
+  // tombol kembali ikut halaman asal (mis. Hutang), default Daftar PO
+  const backTo: BackTo = location.state?.backTo ?? {
+    path: ROUTES.purchaseOrders,
+    label: "Daftar PO",
+  };
 
   const [voidOpen, setVoidOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -39,10 +46,10 @@ export default function PurchaseOrderDetailPage() {
     <Box>
       <Button
         startIcon={<ArrowBackOutlined />}
-        onClick={() => navigate(ROUTES.purchaseOrders)}
+        onClick={() => navigate(backTo.path)}
         sx={{ mb: 2 }}
       >
-        Daftar PO
+        {backTo.label}
       </Button>
 
       <Box

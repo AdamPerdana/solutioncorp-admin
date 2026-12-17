@@ -19,6 +19,7 @@ import DashboardLayout from "./layout/DashboardLayout";
 import CompanyProfilePage from "./features/company-profile/CompanyProfilePage";
 import PublicInvoicePage from "./features/public-invoice/PublicInvoicePage";
 import ReceivablesPage from "./features/receivables/ReceivablesPage";
+import PayablesPage from "./features/payables/PayablesPage";
 
 export default function App() {
   return (
@@ -60,6 +61,7 @@ export default function App() {
 
           {/* KEUANGAN */}
           <Route path={ROUTES.receivables} element={<ReceivablesPage />} />
+          <Route path={ROUTES.payables} element={<PayablesPage />} />
 
           {/* KONTAK */}
           <Route path={ROUTES.customers} element={<CustomersPage />} />
