@@ -17,6 +17,7 @@ describe("DeliveriesService", () => {
       customerId: 1,
       customerName: "Customer A",
       shippingAddress: null,
+      customer: { address: "Jakarta" },
       paymentMethod: "TUNAI",
       termDays: 0,
       paidAt: null,
@@ -72,6 +73,17 @@ describe("DeliveriesService", () => {
       ["later", 0],
     ]);
     expect(summary).toEqual({ overdue: 1, today: 1, tomorrow: 1, later: 1 });
+  });
+
+  it("alamat customer ikut dikirim untuk pesanan tanpa alamat kirim", async () => {
+    prismaMock.salesInvoice.findMany.mockResolvedValue([
+      order({ id: 1 }),
+      order({ id: 2, customerId: null, customer: null }),
+    ]);
+
+    const { orders } = await service.findAll();
+
+    expect(orders.map((o) => o.customerAddress)).toEqual(["Jakarta", null]);
   });
 
   it("isPaid dari paidAt", async () => {

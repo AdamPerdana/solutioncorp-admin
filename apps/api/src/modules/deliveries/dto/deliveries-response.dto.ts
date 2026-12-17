@@ -15,8 +15,10 @@ export class DeliveryOrderDto {
   daysLate: number;
   customerId: number | null;
   customerName: string;
-  // kosong = ambil sendiri
+  // kosong = kirim ke alamat customer seperti biasa
   shippingAddress: string | null;
+  // alamat (kota) di data customer saat ini
+  customerAddress: string | null;
   paymentMethod: "TUNAI" | "TEMPO";
   termDays: number;
   isPaid: boolean;
