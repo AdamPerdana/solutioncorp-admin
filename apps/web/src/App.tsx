@@ -23,6 +23,7 @@ import PayablesPage from "./features/payables/PayablesPage";
 import DeliveriesPage from "./features/deliveries/DeliveriesPage";
 import ProformaPage from "./features/proformas/ProformaPage";
 import ExpensesPage from "./features/expenses/ExpensesPage";
+import MarketplacePage from "./features/marketplace/MarketplacePage";
 import ExpenseCategoriesPage from "./features/expenses/ExpenseCategoriesPage";
 
 export default function App() {
@@ -41,6 +42,7 @@ export default function App() {
           {/* PENJUALAN */}
           <Route path={ROUTES.pos} element={<PosPage />} />
           <Route path={ROUTES.proforma} element={<ProformaPage />} />
+          <Route path={ROUTES.marketplace} element={<MarketplacePage />} />
           <Route path={ROUTES.sales} element={<SalesInvoicesPage />} />
           <Route
             path={ROUTES.salesDetail}
