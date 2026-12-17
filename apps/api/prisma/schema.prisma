@@ -28,6 +28,7 @@ model Product {
   stockMovements     StockMovement[]
   salesInvoiceItems  SalesInvoiceItem[]
   customerPrices     CustomerPrice[]
+  marketplaceLines   MarketplaceCartLine[]
 
   @@map("products")
 }
@@ -75,7 +76,8 @@ model Supplier {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  purchaseOrders PurchaseOrder[]
+  purchaseOrders   PurchaseOrder[]
+  marketplaceLines MarketplaceCartLine[]
 
   @@map("suppliers")
 }
@@ -298,4 +300,25 @@ model Expense {
 
   @@index([date])
   @@map("expenses")
+}
+
+// keranjang marketplace harian, dikosongkan saat direkap
+model MarketplaceCartLine {
+  id  Int    @id @default(autoincrement())
+  // productId:supplierId, produk + sumber yang sama jadi 1 baris
+  key String @unique @db.VarChar(30)
+
+  productId  Int
+  product    Product   @relation(fields: [productId], references: [id])
+  supplierId Int?
+  supplier   Supplier? @relation(fields: [supplierId], references: [id])
+
+  qty   Int
+  price Int
+  adds  String @db.VarChar(255)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("marketplace_cart_lines")
 }

@@ -18,7 +18,7 @@ import { PaySalesInvoiceDto } from "./dto/pay-sales-invoice.dto.js";
 import { QuerySalesInvoiceDto } from "./dto/query-sales-invoice.dto.js";
 import { assertAmountFits } from "../../lib/money.js";
 
-type InvoiceItemDraft = {
+export type InvoiceItemDraft = {
   productId: number;
   sku: string;
   productName: string;
@@ -30,7 +30,7 @@ type InvoiceItemDraft = {
 
 type StockItem = { productId: number; productName: string; qty: number };
 type PriceItem = { productId: number; price: number };
-type SupplierSnapshot = { id: number; name: string };
+export type SupplierSnapshot = { id: number; name: string };
 
 function addDays(date: Date, days: number) {
   const result = new Date(date);
@@ -379,6 +379,60 @@ export class SalesInvoicesService {
     return this.findOne(id);
   }
 
+  // rekap marketplace: gudang potong stok, dropship bikin hutang ke supplier
+  async createMarketplaceInvoice(
+    tx: Prisma.TransactionClient,
+    input: {
+      date: Date;
+      supplier: SupplierSnapshot | null;
+      items: InvoiceItemDraft[];
+      at: Date;
+      adminId: number;
+    },
+  ) {
+    const now = new Date();
+    const total = input.items.reduce((sum, item) => sum + item.subtotal, 0);
+    assertAmountFits(total);
+
+    const today = todayInJakarta();
+    const paidAt = input.date.getTime() === today.getTime() ? now : input.date;
+
+    const invoice = await tx.salesInvoice.create({
+      data: {
+        number: formatDocumentNumber("MP", input.at),
+        publicToken: randomBytes(16).toString("base64url"),
+        channel: "MARKETPLACE",
+        status: "FINAL",
+        isDropship: input.supplier !== null,
+        customerName: "Marketplace",
+        date: input.date,
+        deliveredAt: now,
+        paymentMethod: "TUNAI",
+        dueDate: input.date,
+        paidAt,
+        subtotal: total,
+        total,
+        createdById: input.adminId,
+        items: { create: input.items },
+      },
+    });
+
+    if (input.supplier) {
+      await this.createDropshipOrder(tx, {
+        invoiceId: invoice.id,
+        supplier: input.supplier,
+        date: input.date,
+        items: input.items,
+        at: input.at,
+        adminId: input.adminId,
+      });
+    } else {
+      await this.takeStock(tx, invoice.id, input.items, input.adminId);
+    }
+
+    return { id: invoice.id, number: invoice.number!, total };
+  }
+
   // customer harus ada & aktif
   private async getActiveCustomer(id: number) {
     const customer = await this.prisma.customer.findUnique({ where: { id } });
@@ -509,7 +563,7 @@ export class SalesInvoicesService {
   }
 
   // P2002 = pelanggaran unique (nomor INV/PO atau publicToken bentrok)
-  private isDuplicateNumber(error: unknown) {
+  isDuplicateNumber(error: unknown) {
     return (
       error instanceof Prisma.PrismaClientKnownRequestError &&
       error.code === "P2002"
