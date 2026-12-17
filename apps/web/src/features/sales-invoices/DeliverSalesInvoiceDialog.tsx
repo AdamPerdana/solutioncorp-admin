@@ -12,7 +12,7 @@ import {
 } from "@mui/material";
 import { isAxiosError } from "axios";
 import { useState } from "react";
-import { todayInJakarta } from "./posForm";
+import { todayInJakarta } from "../../lib/dates";
 import { useDeliverSalesInvoice } from "./queries";
 import type { SalesInvoiceDetail } from "./types";
 

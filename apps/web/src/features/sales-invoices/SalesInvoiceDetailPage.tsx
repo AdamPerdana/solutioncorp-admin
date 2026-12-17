@@ -1,5 +1,6 @@
 import ArrowBackOutlined from "@mui/icons-material/ArrowBackOutlined";
 import BlockOutlined from "@mui/icons-material/BlockOutlined";
+import CheckCircleOutlined from "@mui/icons-material/CheckCircleOutlined";
 import LocalShippingOutlined from "@mui/icons-material/LocalShippingOutlined";
 import RefreshOutlined from "@mui/icons-material/RefreshOutlined";
 import {
@@ -21,13 +22,22 @@ import {
   useParams,
 } from "react-router";
 import ConfirmDialog from "../../components/ConfirmDialog";
-import { purchaseOrderDetailPath, ROUTES } from "../../config/routes";
+import InvoiceShareActions from "../../components/InvoiceShareActions";
+import PayInvoiceDialog from "../../components/PayInvoiceDialog";
+import {
+  purchaseOrderDetailPath,
+  ROUTES,
+  type BackTo,
+} from "../../config/routes";
 import { formatDate, formatDateTime, formatRupiah } from "../../lib/format";
 import DeliverSalesInvoiceDialog from "./DeliverSalesInvoiceDialog";
 import InvoicePrintActions from "./InvoicePrintActions";
-import InvoiceShareActions from "./InvoiceShareActions";
 import { getFulfillmentLabel, getPaymentLabel } from "./invoiceStatus";
-import { useRegenerateLink, useSalesInvoice } from "./queries";
+import {
+  usePaySalesInvoice,
+  useRegenerateLink,
+  useSalesInvoice,
+} from "./queries";
 import SalesInvoiceStatusChip from "./SalesInvoiceStatusChip";
 import VoidSalesInvoiceDialog from "./VoidSalesInvoiceDialog";
 
@@ -68,15 +78,25 @@ export default function SalesInvoiceDetailPage() {
   const params = useParams();
   const id = Number(params.id);
 
-  // titipan dari POS: baru disimpan → tampilkan banner
-  const [showCreated, setShowCreated] = useState(
-    Boolean(location.state?.justCreated),
-  );
+  // baru disimpan dari POS → popup sebentar + tombol kembali ke POS
+  const justCreated = Boolean(location.state?.justCreated);
+  const [showSaved, setShowSaved] = useState(justCreated);
+
+  // tombol kembali ikut halaman asal, default Daftar penjualan
+  const backTo: BackTo = justCreated
+    ? { path: ROUTES.pos, label: "Penjualan baru" }
+    : (location.state?.backTo ?? {
+        path: ROUTES.sales,
+        label: "Daftar penjualan",
+      });
+
   const [deliverOpen, setDeliverOpen] = useState(false);
   const [voidOpen, setVoidOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [regenerateOpen, setRegenerateOpen] = useState(false);
   const regenerate = useRegenerateLink();
+  const [payOpen, setPayOpen] = useState(false);
+  const pay = usePaySalesInvoice();
 
   const { data: invoice, isLoading, isError } = useSalesInvoice(id);
 
@@ -90,36 +110,18 @@ export default function SalesInvoiceDetailPage() {
 
   const isScheduled = invoice.status === "SCHEDULED";
   const isVoided = invoice.voidedAt !== null;
+  // sudah terkirim tapi belum dibayar → bisa ditandai lunas
+  const canPay = !isVoided && !isScheduled && invoice.paidAt === null;
 
   return (
     <Box sx={{ maxWidth: 900 }}>
       <Button
         startIcon={<ArrowBackOutlined />}
-        onClick={() => navigate(ROUTES.sales)}
+        onClick={() => navigate(backTo.path)}
         sx={{ mb: 2 }}
       >
-        Daftar penjualan
+        {backTo.label}
       </Button>
-
-      {showCreated && (
-        <Alert
-          severity="success"
-          onClose={() => setShowCreated(false)}
-          sx={{ mb: 2 }}
-          action={
-            <Button
-              color="inherit"
-              size="small"
-              component={RouterLink}
-              to={ROUTES.pos}
-            >
-              Penjualan baru
-            </Button>
-          }
-        >
-          {isScheduled ? "Pesanan tersimpan" : "Penjualan tersimpan"}
-        </Alert>
-      )}
 
       <Box
         sx={{
@@ -148,7 +150,11 @@ export default function SalesInvoiceDetailPage() {
 
       {/* kirim + cetak: sebaris di laptop, bertumpuk 2-2 di HP */}
       <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mt: 2 }}>
-        <InvoiceShareActions invoice={invoice} variant="buttons" />
+        <InvoiceShareActions
+          invoice={invoice}
+          phone={invoice.customer?.phone ?? invoice.customerPhone}
+          variant="buttons"
+        />
         <InvoicePrintActions invoice={invoice} variant="buttons" />
       </Box>
 
@@ -264,6 +270,16 @@ export default function SalesInvoiceDetailPage() {
               Tandai terkirim
             </Button>
           )}
+          {canPay && (
+            <Button
+              variant="contained"
+              color="success"
+              startIcon={<CheckCircleOutlined />}
+              onClick={() => setPayOpen(true)}
+            >
+              Tandai lunas
+            </Button>
+          )}
           <Button
             variant="outlined"
             color="error"
@@ -285,6 +301,29 @@ export default function SalesInvoiceDetailPage() {
           )}
         </Box>
       )}
+
+      <PayInvoiceDialog
+        key={String(payOpen)}
+        open={payOpen}
+        invoice={invoice}
+        loading={pay.isPending}
+        error={pay.error}
+        onClose={() => {
+          setPayOpen(false);
+          pay.reset();
+        }}
+        onConfirm={(date) =>
+          pay.mutate(
+            { id: invoice.id, date },
+            {
+              onSuccess: () => {
+                setPayOpen(false);
+                setNotice(`${invoice.number} lunas`);
+              },
+            },
+          )
+        }
+      />
 
       <ConfirmDialog
         open={regenerateOpen}
@@ -321,10 +360,25 @@ export default function SalesInvoiceDetailPage() {
         onClose={() => setVoidOpen(false)}
         onVoided={() => {
           setVoidOpen(false);
-          setShowCreated(false);
+          setShowSaved(false);
           setNotice("Penjualan dibatalkan");
         }}
       />
+
+      <Snackbar
+        open={showSaved}
+        autoHideDuration={3000}
+        onClose={() => setShowSaved(false)}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+      >
+        <Alert
+          severity="success"
+          variant="filled"
+          onClose={() => setShowSaved(false)}
+        >
+          {isScheduled ? "Pesanan tersimpan" : "Penjualan tersimpan"}
+        </Alert>
+      </Snackbar>
 
       <Snackbar
         open={notice !== null}

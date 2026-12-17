@@ -7,13 +7,13 @@ import {
 import {
   createSalesInvoice,
   deliverSalesInvoice,
-  getCompanyProfile,
   getCustomerOptions,
   getCustomerPrices,
   getProductOptions,
   getSalesInvoice,
   getSalesInvoices,
   getSupplierOptions,
+  paySalesInvoice,
   regenerateSalesInvoiceLink,
   voidSalesInvoice,
 } from "./api";
@@ -54,13 +54,6 @@ export function useCustomerPrices(customerId: number | null) {
   });
 }
 
-export function useCompanyProfile() {
-  return useQuery({
-    queryKey: ["company-profile"],
-    queryFn: getCompanyProfile,
-  });
-}
-
 export function useSupplierOptions() {
   return useQuery({
     queryKey: ["supplier-options"],
@@ -87,6 +80,7 @@ function useInvalidateAfterSale() {
     queryClient.invalidateQueries({ queryKey: ["stock-card"] });
     queryClient.invalidateQueries({ queryKey: ["customer-prices"] });
     queryClient.invalidateQueries({ queryKey: ["purchase-orders"] });
+    queryClient.invalidateQueries({ queryKey: ["receivables"] });
   };
 }
 
@@ -131,6 +125,20 @@ export function useRegenerateLink() {
     mutationFn: (id: number) => regenerateSalesInvoiceLink(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["sales-invoices"] });
+    },
+  });
+}
+
+// lunas → daftar penjualan & piutang ikut berubah
+export function usePaySalesInvoice() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, date }: { id: number; date: string }) =>
+      paySalesInvoice(id, date),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["sales-invoices"] });
+      queryClient.invalidateQueries({ queryKey: ["receivables"] });
     },
   });
 }

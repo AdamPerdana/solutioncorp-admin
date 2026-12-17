@@ -355,6 +355,78 @@ describe("SalesInvoicesService", () => {
     });
   });
 
+  describe("pay", () => {
+    const unpaid = {
+      id: 50,
+      status: "FINAL",
+      date: new Date("2026-12-10"),
+      paidAt: null,
+      voidedAt: null,
+      items: [],
+    };
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      // 16 Des 2026 10:00 WIB
+      vi.setSystemTime(new Date("2026-12-16T03:00:00Z"));
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("tanpa tanggal: lunas sekarang", async () => {
+      prismaMock.salesInvoice.findUnique.mockResolvedValue(unpaid);
+
+      await service.pay(50, {});
+
+      const { data } = prismaMock.salesInvoice.update.mock.calls[0][0];
+      expect(data.paidAt).toEqual(new Date("2026-12-16T03:00:00Z"));
+    });
+
+    it("tanggal mundur: lunas di tanggal itu", async () => {
+      prismaMock.salesInvoice.findUnique.mockResolvedValue(unpaid);
+
+      await service.pay(50, { date: "2026-12-15" });
+
+      const { data } = prismaMock.salesInvoice.update.mock.calls[0][0];
+      expect(data.paidAt).toEqual(new Date("2026-12-15"));
+    });
+
+    it("tolak tanggal di masa depan", async () => {
+      prismaMock.salesInvoice.findUnique.mockResolvedValue(unpaid);
+
+      await expect(service.pay(50, { date: "2026-12-17" })).rejects.toThrow(
+        BadRequestException,
+      );
+    });
+
+    it("tolak tanggal sebelum tanggal invoice", async () => {
+      prismaMock.salesInvoice.findUnique.mockResolvedValue(unpaid);
+
+      await expect(service.pay(50, { date: "2026-12-09" })).rejects.toThrow(
+        BadRequestException,
+      );
+    });
+
+    it("tolak yang sudah lunas, batal, atau belum dikirim", async () => {
+      const cases = [
+        { paidAt: new Date() },
+        { voidedAt: new Date() },
+        { status: "SCHEDULED" },
+      ];
+
+      for (const changes of cases) {
+        prismaMock.salesInvoice.findUnique.mockResolvedValue({
+          ...unpaid,
+          ...changes,
+        });
+        await expect(service.pay(50, {})).rejects.toThrow(ConflictException);
+      }
+      expect(prismaMock.salesInvoice.update).not.toHaveBeenCalled();
+    });
+  });
+
   describe("regenerateLink", () => {
     const current = {
       id: 50,

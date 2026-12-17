@@ -1,7 +1,7 @@
 import { Box, Paper, TablePagination, Typography } from "@mui/material";
+import InvoiceShareActions from "../../components/InvoiceShareActions";
 import { formatDate, formatRupiah } from "../../lib/format";
 import InvoicePrintActions from "./InvoicePrintActions";
-import InvoiceShareActions from "./InvoiceShareActions";
 import SalesInvoiceStatusChip from "./SalesInvoiceStatusChip";
 import type { SalesInvoice } from "./types";
 
@@ -31,6 +31,7 @@ const ROW_GRID = {
     md: `"number date customer total status actions"`,
   },
 };
+
 export default function SalesInvoicesList({
   invoices,
   total,
@@ -113,7 +114,11 @@ export default function SalesInvoicesList({
             <SalesInvoiceStatusChip invoice={invoice} />
           </Box>
           <Box sx={{ gridArea: "actions", display: "flex" }}>
-            <InvoiceShareActions invoice={invoice} variant="icon" />
+            <InvoiceShareActions
+              invoice={invoice}
+              phone={invoice.customer?.phone ?? invoice.customerPhone}
+              variant="icon"
+            />
             <InvoicePrintActions invoice={invoice} variant="icons" />
           </Box>
         </Box>

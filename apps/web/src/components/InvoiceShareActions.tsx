@@ -1,6 +1,5 @@
 import LinkOutlined from "@mui/icons-material/LinkOutlined";
 import PictureAsPdfOutlined from "@mui/icons-material/PictureAsPdfOutlined";
-import WhatsApp from "@mui/icons-material/WhatsApp";
 import {
   Box,
   Button,
@@ -12,37 +11,49 @@ import {
 } from "@mui/material";
 import { useState, type MouseEvent } from "react";
 import { Link as RouterLink } from "react-router";
-import { ROUTES } from "../../config/routes";
-import { canShareFiles } from "../../lib/share";
-import { whatsAppLink } from "../../lib/whatsapp";
-import { invoicePdfUrl } from "./api";
-import { invoicePdfFileName, linkMessage, pdfMessage } from "./invoiceMessage";
-import { useCompanyProfile } from "./queries";
-import type { SalesInvoice } from "./types";
+import { ROUTES } from "../config/routes";
+import { useCompanyProfile } from "../lib/companyProfile";
+import {
+  invoicePdfFileName,
+  invoicePdfUrl,
+  linkMessage,
+  pdfMessage,
+  type ShareableInvoice,
+} from "../lib/invoiceShare";
+import { canShareFiles } from "../lib/share";
+import { whatsAppLink } from "../lib/whatsapp";
 
 type Props = {
-  invoice: SalesInvoice;
-  // buttons = detail penjualan, icon = baris daftar penjualan
-  variant: "buttons" | "icon";
+  invoice: ShareableInvoice;
+  // telepon customer terbaru (pemanggil yang tentukan)
+  phone: string | null;
+  // buttons = detail penjualan, small = kartu piutang, icon = baris daftar
+  variant: "buttons" | "small" | "icon";
 };
 
 const NEW_TAB = { target: "_blank", rel: "noopener" };
 
-async function fetchPdf(invoice: SalesInvoice) {
+async function fetchPdf(invoice: ShareableInvoice) {
   const response = await fetch(invoicePdfUrl(invoice.id));
   if (!response.ok) throw new Error("PDF gagal dibuat");
   return response.blob();
 }
 
-export default function InvoiceShareActions({ invoice, variant }: Props) {
+export default function InvoiceShareActions({
+  invoice,
+  phone,
+  variant,
+}: Props) {
   const profile = useCompanyProfile();
   const [notice, setNotice] = useState<string | null>(null);
 
   // belum punya nomor / batal / profil kosong → ga ada yang dikirim
   if (!invoice.number || invoice.voidedAt || !profile.data) return null;
 
-  const phone = invoice.customer?.phone ?? invoice.customerPhone ?? "";
-  const linkHref = whatsAppLink(phone, linkMessage(invoice, profile.data.name));
+  const linkHref = whatsAppLink(
+    phone ?? "",
+    linkMessage(invoice, profile.data.name),
+  );
 
   // HP: menu Bagikan, laptop: buka chat + unduh PDF
   async function sendPdf() {
@@ -63,7 +74,7 @@ export default function InvoiceShareActions({ invoice, variant }: Props) {
     }
 
     // chat dibuka duluan (sebelum await) biar ga diblok popup blocker
-    const chatHref = whatsAppLink(phone, pdfMessage(invoice));
+    const chatHref = whatsAppLink(phone ?? "", pdfMessage(invoice));
     if (chatHref) window.open(chatHref, "_blank", "noopener");
 
     try {
@@ -83,7 +94,7 @@ export default function InvoiceShareActions({ invoice, variant }: Props) {
   if (variant === "icon") {
     if (!linkHref) return null;
     return (
-      <Tooltip title="Kirim link via WA">
+      <Tooltip title="Kirim link">
         <IconButton
           size="small"
           aria-label="Kirim link via WhatsApp"
@@ -92,9 +103,45 @@ export default function InvoiceShareActions({ invoice, variant }: Props) {
           onClick={(event: MouseEvent) => event.stopPropagation()}
           sx={{ color: "success.main" }}
         >
-          <WhatsApp fontSize="small" />
+          <LinkOutlined fontSize="small" />
         </IconButton>
       </Tooltip>
+    );
+  }
+
+  // kartu piutang: abu-abu, biar tombol Tagih yang paling menonjol
+  if (variant === "small") {
+    return (
+      <>
+        <Button
+          size="small"
+          color="inherit"
+          startIcon={<LinkOutlined />}
+          sx={{ color: "text.secondary" }}
+          href={linkHref ?? undefined}
+          disabled={!linkHref}
+          {...NEW_TAB}
+        >
+          Kirim link
+        </Button>
+        <Button
+          size="small"
+          color="inherit"
+          startIcon={<PictureAsPdfOutlined />}
+          sx={{ color: "text.secondary" }}
+          onClick={sendPdf}
+          disabled={!linkHref}
+        >
+          Kirim PDF
+        </Button>
+        <Snackbar
+          open={notice !== null}
+          autoHideDuration={3000}
+          onClose={() => setNotice(null)}
+          message={notice}
+          anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+        />
+      </>
     );
   }
 

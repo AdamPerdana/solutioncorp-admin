@@ -3,6 +3,7 @@ import { isAxiosError } from "axios";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { salesInvoiceDetailPath } from "../../config/routes";
+import { todayInJakarta } from "../../lib/dates";
 import PosCart from "./PosCart";
 import PosCustomerSelect from "./PosCustomerSelect";
 import PosInvoicePanel from "./PosInvoicePanel";
@@ -10,7 +11,6 @@ import {
   buildInput,
   defaultPayment,
   isRowValid,
-  todayInJakarta,
   type PosFormState,
 } from "./posForm";
 import {
