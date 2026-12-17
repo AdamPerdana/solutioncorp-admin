@@ -18,6 +18,7 @@ import { DeliveriesModule } from "./modules/deliveries/deliveries.module.js";
 import { ProformasModule } from "./modules/proformas/proformas.module.js";
 import { ExpensesModule } from "./modules/expenses/expenses.module.js";
 import { MarketplaceModule } from "./modules/marketplace/marketplace.module.js";
+import { ReportsModule } from "./modules/reports/reports.module.js";
 
 @Module({
   imports: [
@@ -41,6 +42,7 @@ import { MarketplaceModule } from "./modules/marketplace/marketplace.module.js";
     ProformasModule,
     ExpensesModule,
     MarketplaceModule,
+    ReportsModule,
   ],
   controllers: [AppController],
   providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }],
