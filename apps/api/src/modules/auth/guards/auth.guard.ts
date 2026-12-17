@@ -1,4 +1,5 @@
 import {
+  ForbiddenException,
   Injectable,
   UnauthorizedException,
   type CanActivate,
@@ -9,6 +10,7 @@ import { JwtService } from "@nestjs/jwt";
 import { PrismaService } from "../../../prisma/prisma.service.js";
 import { ACCESS_TOKEN_COOKIE } from "../auth.config.js";
 import type { AuthenticatedRequest } from "../decorators/current-admin.decorator.js";
+import { MASTER_ONLY_KEY } from "../decorators/master-only.decorator.js";
 import { IS_PUBLIC_KEY } from "../decorators/public.decorator.js";
 
 @Injectable()
@@ -44,17 +46,32 @@ export class AuthGuard implements CanActivate {
     // cek admin masih ada & masih aktif
     const admin = await this.prisma.admin.findUnique({
       where: { id: payload.sub },
-      select: { id: true, username: true, name: true, isActive: true },
+      select: {
+        id: true,
+        username: true,
+        name: true,
+        isActive: true,
+        isMaster: true,
+      },
     });
     if (!admin || !admin.isActive) {
       throw new UnauthorizedException("Akun tidak aktif");
     }
 
     // simpen data admin buat dipake controller
+    const masterOnly = this.reflector.getAllAndOverride<boolean>(
+      MASTER_ONLY_KEY,
+      [context.getHandler(), context.getClass()],
+    );
+    if (masterOnly && !admin.isMaster) {
+      throw new ForbiddenException("Khusus akun master");
+    }
+
     request.admin = {
       id: admin.id,
       username: admin.username,
       name: admin.name,
+      isMaster: admin.isMaster,
     };
     return true;
   }

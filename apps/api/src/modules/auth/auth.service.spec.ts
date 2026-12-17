@@ -31,6 +31,7 @@ describe("AuthService", () => {
     name: "Admin Test",
     passwordHash: "$2b$10$hashpalsu",
     isActive: true,
+    isMaster: true,
   };
 
   beforeEach(async () => {
@@ -116,7 +117,12 @@ describe("AuthService", () => {
       expect(jwtMock.signAsync).toHaveBeenCalledWith({ sub: 1 });
       expect(result).toEqual({
         token: "token-palsu",
-        admin: { id: 1, username: "admin.test", name: "Admin Test" },
+        admin: {
+          id: 1,
+          username: "admin.test",
+          name: "Admin Test",
+          isMaster: true,
+        },
       });
       expect(result.admin).not.toHaveProperty("passwordHash");
     });
