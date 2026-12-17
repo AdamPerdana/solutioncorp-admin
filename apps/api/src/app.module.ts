@@ -12,6 +12,7 @@ import { PurchaseOrdersModule } from "./modules/purchase-orders/purchase-orders.
 import { StockMovementsModule } from "./modules/stock-movements/stock-movements.module.js";
 import { SalesInvoicesModule } from "./modules/sales-invoices/sales-invoices.module.js";
 import { CompanyProfileModule } from "./modules/company-profile/company-profile.module.js";
+import { ReceivablesModule } from "./modules/receivables/receivables.module.js";
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { CompanyProfileModule } from "./modules/company-profile/company-profile.
     StockMovementsModule,
     SalesInvoicesModule,
     CompanyProfileModule,
+    ReceivablesModule,
   ],
   controllers: [AppController],
   providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }],

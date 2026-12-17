@@ -6,6 +6,7 @@ import {
 } from "@nestjs/common";
 import { randomBytes } from "node:crypto";
 import { Prisma } from "../../generated/prisma/client.js";
+import { todayInJakarta } from "../../lib/dates.js";
 import { formatDocumentNumber } from "../../lib/document-number.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
 import {
@@ -35,14 +36,6 @@ function addDays(date: Date, days: number) {
   const result = new Date(date);
   result.setUTCDate(result.getUTCDate() + days);
   return result;
-}
-
-// tanggal hari ini menurut WIB, jam 00:00 UTC (sama kayak kolom @db.Date)
-function todayInJakarta() {
-  const today = new Date().toLocaleDateString("en-CA", {
-    timeZone: "Asia/Jakarta",
-  });
-  return new Date(today);
 }
 
 @Injectable()
