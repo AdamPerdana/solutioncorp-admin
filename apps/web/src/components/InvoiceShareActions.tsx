@@ -109,13 +109,15 @@ export default function InvoiceShareActions({
     );
   }
 
+  // kartu piutang: abu-abu, biar tombol Tagih yang paling menonjol
   if (variant === "small") {
     return (
       <>
         <Button
           size="small"
-          color="success"
+          color="inherit"
           startIcon={<LinkOutlined />}
+          sx={{ color: "text.secondary" }}
           href={linkHref ?? undefined}
           disabled={!linkHref}
           {...NEW_TAB}
@@ -124,8 +126,9 @@ export default function InvoiceShareActions({
         </Button>
         <Button
           size="small"
-          color="success"
+          color="inherit"
           startIcon={<PictureAsPdfOutlined />}
+          sx={{ color: "text.secondary" }}
           onClick={sendPdf}
           disabled={!linkHref}
         >

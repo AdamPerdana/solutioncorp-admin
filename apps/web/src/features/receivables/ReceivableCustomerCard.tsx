@@ -138,7 +138,8 @@ export default function ReceivableCustomerCard({
               />
               <Button
                 size="small"
-                color="success"
+                variant="outlined"
+                color="inherit"
                 startIcon={<CheckCircleOutlined />}
                 onClick={() => onPay(invoice)}
                 sx={{ ml: { sm: "auto" } }}
@@ -157,16 +158,16 @@ export default function ReceivableCustomerCard({
         </Typography>
       ) : (
         <>
+          {/* satu-satunya tombol berwarna di kartu = aksi utama */}
           <Button
             fullWidth
             variant="contained"
-            color="success"
             startIcon={<WhatsApp />}
             href={collectHref ?? undefined}
             {...NEW_TAB}
             disabled={!collectHref}
           >
-            Tagih via WA ({dueInvoices.length} invoice)
+            Tagih {customer.customerName} ({dueInvoices.length} invoice)
           </Button>
           {!collectHref && company && (
             <Typography variant="body2" color="warning.main" sx={{ mt: 1 }}>
