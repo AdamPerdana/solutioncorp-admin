@@ -21,6 +21,7 @@ import PublicInvoicePage from "./features/public-invoice/PublicInvoicePage";
 import ReceivablesPage from "./features/receivables/ReceivablesPage";
 import PayablesPage from "./features/payables/PayablesPage";
 import DeliveriesPage from "./features/deliveries/DeliveriesPage";
+import ProformaPage from "./features/proformas/ProformaPage";
 
 export default function App() {
   return (
@@ -37,6 +38,7 @@ export default function App() {
 
           {/* PENJUALAN */}
           <Route path={ROUTES.pos} element={<PosPage />} />
+          <Route path={ROUTES.proforma} element={<ProformaPage />} />
           <Route path={ROUTES.sales} element={<SalesInvoicesPage />} />
           <Route
             path={ROUTES.salesDetail}

@@ -1,6 +1,8 @@
+import PersonAddOutlined from "@mui/icons-material/PersonAddOutlined";
 import {
   Autocomplete,
   Box,
+  Button,
   Chip,
   createFilterOptions,
   TextField,
@@ -12,6 +14,7 @@ type Props = {
   customers: CustomerOption[];
   value: CustomerOption | null;
   onChange: (customer: CustomerOption | null) => void;
+  onAddNew: () => void;
 };
 
 // bisa cari pakai nama atau no HP
@@ -23,6 +26,7 @@ export default function PosCustomerSelect({
   customers,
   value,
   onChange,
+  onAddNew,
 }: Props) {
   return (
     <Box
@@ -53,6 +57,18 @@ export default function PosCustomerSelect({
           <TextField {...params} label="Customer" required autoFocus />
         )}
       />
+
+      {/* belum pilih / sudah di-X → bisa tambah customer baru */}
+      {!value && (
+        <Button
+          variant="outlined"
+          startIcon={<PersonAddOutlined />}
+          onClick={onAddNew}
+          sx={{ height: 40, width: { xs: "100%", sm: "auto" } }}
+        >
+          Customer baru
+        </Button>
+      )}
 
       {value && (
         <Chip
