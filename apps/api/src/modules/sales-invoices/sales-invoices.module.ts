@@ -14,5 +14,6 @@ import { SalesInvoicesService } from "./sales-invoices.service.js";
     PublicInvoicesService,
   ],
   controllers: [SalesInvoicesController, PublicInvoicesController],
+  exports: [SalesInvoicesService],
 })
 export class SalesInvoicesModule {}

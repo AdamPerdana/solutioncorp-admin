@@ -536,4 +536,73 @@ describe("SalesInvoicesService", () => {
       expect(prismaMock.salesInvoice.update).toHaveBeenCalled();
     });
   });
+
+  describe("createMarketplaceInvoice", () => {
+    const items = [
+      {
+        productId: 1,
+        sku: "PRD-001",
+        productName: "Produk A",
+        qty: 10,
+        price: 5000,
+        costPrice: 4000,
+        subtotal: 50000,
+      },
+    ];
+    const input = {
+      date: new Date("2026-12-14"),
+      items,
+      at: new Date("2026-12-14T13:00:00Z"),
+      adminId: 1,
+    };
+
+    beforeEach(() => {
+      prismaMock.salesInvoice.create.mockResolvedValue({
+        id: 9,
+        number: "MP/20261214/200000",
+      });
+      prismaMock.product.update.mockResolvedValue({ stock: 90 });
+    });
+
+    it("dari gudang: lunas, nomor MP, stok dipotong", async () => {
+      const result = await service.createMarketplaceInvoice(
+        prismaMock as never,
+        { ...input, supplier: null },
+      );
+
+      const { data } = prismaMock.salesInvoice.create.mock.calls[0][0];
+      expect(data).toMatchObject({
+        number: "MP/20261214/200000",
+        channel: "MARKETPLACE",
+        customerName: "Marketplace",
+        paymentMethod: "TUNAI",
+        total: 50000,
+        isDropship: false,
+      });
+      expect(data.paidAt).not.toBeNull();
+      expect(prismaMock.stockMovement.create).toHaveBeenCalled();
+      expect(prismaMock.purchaseOrder.create).not.toHaveBeenCalled();
+      expect(result).toEqual({
+        id: 9,
+        number: "MP/20261214/200000",
+        total: 50000,
+      });
+    });
+
+    it("dropship: stok ga disentuh, hutang ke supplier pakai harga modal", async () => {
+      await service.createMarketplaceInvoice(prismaMock as never, {
+        ...input,
+        supplier: { id: 3, name: "Supplier A" },
+      });
+
+      expect(prismaMock.product.update).not.toHaveBeenCalled();
+      const { data } = prismaMock.purchaseOrder.create.mock.calls[0][0];
+      expect(data).toMatchObject({
+        supplierId: 3,
+        paymentMethod: "TEMPO",
+        isDropship: true,
+        total: 40000,
+      });
+    });
+  });
 });
