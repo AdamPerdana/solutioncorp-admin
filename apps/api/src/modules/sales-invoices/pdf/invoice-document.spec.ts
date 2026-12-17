@@ -63,4 +63,28 @@ describe("buildInvoiceDocument", () => {
       "Jl. Pelanggan 5",
     );
   });
+
+  it("judul & baris kedua bisa diganti, baris kedua boleh kosong", () => {
+    const doc = buildInvoiceDocument(invoice, company, {
+      title: "PROFORMA INVOICE",
+      secondLine: null,
+    });
+    const text = JSON.stringify(doc.content);
+
+    expect(text).toContain("PROFORMA INVOICE");
+    expect(text).not.toContain("Jatuh Tempo");
+  });
+
+  it("barang tanpa SKU ditulis namanya saja", () => {
+    const item = { productName: "Rak besi", qty: 1, price: 10, subtotal: 10 };
+    const text = render({
+      items: [
+        { ...item, sku: "" },
+        { ...item, sku: "PRD-001", productName: "Produk 1" },
+      ],
+    });
+
+    expect(text).toContain('"Rak besi"');
+    expect(text).toContain("[PRD-001] Produk 1");
+  });
 });
