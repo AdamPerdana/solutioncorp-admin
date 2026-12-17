@@ -20,6 +20,7 @@ import CompanyProfilePage from "./features/company-profile/CompanyProfilePage";
 import PublicInvoicePage from "./features/public-invoice/PublicInvoicePage";
 import ReceivablesPage from "./features/receivables/ReceivablesPage";
 import PayablesPage from "./features/payables/PayablesPage";
+import DeliveriesPage from "./features/deliveries/DeliveriesPage";
 
 export default function App() {
   return (
@@ -41,6 +42,7 @@ export default function App() {
             path={ROUTES.salesDetail}
             element={<SalesInvoiceDetailPage />}
           />
+          <Route path={ROUTES.deliveries} element={<DeliveriesPage />} />
 
           {/* PERSEDIAAN */}
           <Route

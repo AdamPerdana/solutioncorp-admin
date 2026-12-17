@@ -69,7 +69,7 @@ export function useProductOptions() {
   });
 }
 
-// jual/kirim/batal bisa ubah stok, harga terakhir, dan PO dropship
+// jual/kirim/batal bisa ubah stok, harga terakhir, PO dropship, dan pengiriman
 function useInvalidateAfterSale() {
   const queryClient = useQueryClient();
 
@@ -81,6 +81,7 @@ function useInvalidateAfterSale() {
     queryClient.invalidateQueries({ queryKey: ["customer-prices"] });
     queryClient.invalidateQueries({ queryKey: ["purchase-orders"] });
     queryClient.invalidateQueries({ queryKey: ["receivables"] });
+    queryClient.invalidateQueries({ queryKey: ["deliveries"] });
   };
 }
 
