@@ -117,11 +117,3 @@ export type ProductOption = {
   costPrice: number;
   stock: number;
 };
-
-export type CompanyProfileSummary = {
-  name: string;
-  phone: string;
-  bankName: string;
-  bankAccount: string;
-  bankHolder: string;
-};

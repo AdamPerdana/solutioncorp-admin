@@ -1,5 +1,6 @@
 import ArrowBackOutlined from "@mui/icons-material/ArrowBackOutlined";
 import BlockOutlined from "@mui/icons-material/BlockOutlined";
+import CheckCircleOutlined from "@mui/icons-material/CheckCircleOutlined";
 import LocalShippingOutlined from "@mui/icons-material/LocalShippingOutlined";
 import RefreshOutlined from "@mui/icons-material/RefreshOutlined";
 import {
@@ -21,13 +22,18 @@ import {
   useParams,
 } from "react-router";
 import ConfirmDialog from "../../components/ConfirmDialog";
+import InvoiceShareActions from "../../components/InvoiceShareActions";
+import PayInvoiceDialog from "../../components/PayInvoiceDialog";
 import { purchaseOrderDetailPath, ROUTES } from "../../config/routes";
 import { formatDate, formatDateTime, formatRupiah } from "../../lib/format";
 import DeliverSalesInvoiceDialog from "./DeliverSalesInvoiceDialog";
 import InvoicePrintActions from "./InvoicePrintActions";
-import InvoiceShareActions from "../../components/InvoiceShareActions";
 import { getFulfillmentLabel, getPaymentLabel } from "./invoiceStatus";
-import { useRegenerateLink, useSalesInvoice } from "./queries";
+import {
+  usePaySalesInvoice,
+  useRegenerateLink,
+  useSalesInvoice,
+} from "./queries";
 import SalesInvoiceStatusChip from "./SalesInvoiceStatusChip";
 import VoidSalesInvoiceDialog from "./VoidSalesInvoiceDialog";
 
@@ -77,6 +83,8 @@ export default function SalesInvoiceDetailPage() {
   const [notice, setNotice] = useState<string | null>(null);
   const [regenerateOpen, setRegenerateOpen] = useState(false);
   const regenerate = useRegenerateLink();
+  const [payOpen, setPayOpen] = useState(false);
+  const pay = usePaySalesInvoice();
 
   const { data: invoice, isLoading, isError } = useSalesInvoice(id);
 
@@ -90,6 +98,8 @@ export default function SalesInvoiceDetailPage() {
 
   const isScheduled = invoice.status === "SCHEDULED";
   const isVoided = invoice.voidedAt !== null;
+  // sudah terkirim tapi belum dibayar → bisa ditandai lunas
+  const canPay = !isVoided && !isScheduled && invoice.paidAt === null;
 
   return (
     <Box sx={{ maxWidth: 900 }}>
@@ -268,6 +278,16 @@ export default function SalesInvoiceDetailPage() {
               Tandai terkirim
             </Button>
           )}
+          {canPay && (
+            <Button
+              variant="contained"
+              color="success"
+              startIcon={<CheckCircleOutlined />}
+              onClick={() => setPayOpen(true)}
+            >
+              Tandai lunas
+            </Button>
+          )}
           <Button
             variant="outlined"
             color="error"
@@ -289,6 +309,29 @@ export default function SalesInvoiceDetailPage() {
           )}
         </Box>
       )}
+
+      <PayInvoiceDialog
+        key={String(payOpen)}
+        open={payOpen}
+        invoice={invoice}
+        loading={pay.isPending}
+        error={pay.error}
+        onClose={() => {
+          setPayOpen(false);
+          pay.reset();
+        }}
+        onConfirm={(date) =>
+          pay.mutate(
+            { id: invoice.id, date },
+            {
+              onSuccess: () => {
+                setPayOpen(false);
+                setNotice(`${invoice.number} lunas`);
+              },
+            },
+          )
+        }
+      />
 
       <ConfirmDialog
         open={regenerateOpen}

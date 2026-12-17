@@ -1,5 +1,5 @@
+import { todayInJakarta } from "../../lib/dates";
 import { formatDate } from "../../lib/format";
-import { todayInJakarta } from "./posForm";
 import type { SalesInvoice } from "./types";
 
 type StatusColor = "default" | "info" | "success" | "warning" | "error";

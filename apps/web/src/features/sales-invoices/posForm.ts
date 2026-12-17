@@ -29,10 +29,6 @@ export type PosFormState = {
   rows: CartRow[];
 };
 
-export function todayInJakarta() {
-  return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
-}
-
 // "2026-12-14" + 14 → "2026-12-28"
 export function addDays(date: string, days: number) {
   const result = new Date(date);

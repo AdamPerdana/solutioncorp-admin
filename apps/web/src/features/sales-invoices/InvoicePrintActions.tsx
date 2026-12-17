@@ -17,6 +17,7 @@ type Props = {
 
 const NEW_TAB = { target: "_blank", rel: "noopener" };
 
+// klik ikon di baris daftar detail tidak terbuka
 function stopRowClick(event: MouseEvent) {
   event.stopPropagation();
 }

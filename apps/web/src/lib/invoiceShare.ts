@@ -1,6 +1,7 @@
 import { api } from "./api";
 import { formatRupiah } from "./format";
 
+// data invoice minimal buat link, PDF, dan pesan WA
 export type ShareableInvoice = {
   id: number;
   number: string | null;
@@ -23,10 +24,12 @@ export function longDate(value: string) {
   }).format(new Date(value));
 }
 
+// PDF versi admin (butuh login)
 export function invoicePdfUrl(id: number) {
   return `${api.defaults.baseURL}/sales-invoices/${id}/pdf`;
 }
 
+// link publik buat customer
 export function publicInvoiceUrl(token: string) {
   return `${window.location.origin}/i/${token}`;
 }
@@ -39,6 +42,7 @@ function paymentLine(invoice: ShareableInvoice) {
   return "Pembayaran: saat barang sampai";
 }
 
+// pesan "Kirim link"
 export function linkMessage(invoice: ShareableInvoice, companyName: string) {
   return [
     `Halo ${invoice.customerName},`,
@@ -56,10 +60,12 @@ export function linkMessage(invoice: ShareableInvoice, companyName: string) {
   ].join("\n");
 }
 
+// pesan singkat yang menemani file PDF
 export function pdfMessage(invoice: ShareableInvoice) {
   return `Halo ${invoice.customerName}, berikut invoice ${invoice.number} (${formatRupiah(invoice.total)}). File PDF terlampir.`;
 }
 
+// "INV/20261214/161014" + "Customer A" → "INV-20261214-161014 Customer A.pdf"
 export function invoicePdfFileName(invoice: ShareableInvoice) {
   return `${invoice.number!.replaceAll("/", "-")} ${invoice.customerName}.pdf`;
 }

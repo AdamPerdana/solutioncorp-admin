@@ -1,7 +1,7 @@
 import { Box, Paper, TablePagination, Typography } from "@mui/material";
+import InvoiceShareActions from "../../components/InvoiceShareActions";
 import { formatDate, formatRupiah } from "../../lib/format";
 import InvoicePrintActions from "./InvoicePrintActions";
-import InvoiceShareActions from "../../components/InvoiceShareActions";
 import SalesInvoiceStatusChip from "./SalesInvoiceStatusChip";
 import type { SalesInvoice } from "./types";
 
@@ -15,6 +15,8 @@ type Props = {
   onOpen: (invoice: SalesInvoice) => void;
 };
 
+// HP: nomor + status di atas, customer + tanggal di tengah, total di bawah
+// layar lebar: sebaris kayak tabel
 const ROW_GRID = {
   display: "grid",
   columnGap: 2,
@@ -29,6 +31,7 @@ const ROW_GRID = {
     md: `"number date customer total status actions"`,
   },
 };
+
 export default function SalesInvoicesList({
   invoices,
   total,
