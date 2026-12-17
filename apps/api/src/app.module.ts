@@ -16,6 +16,7 @@ import { ReceivablesModule } from "./modules/receivables/receivables.module.js";
 import { PayablesModule } from "./modules/payables/payables.module.js";
 import { DeliveriesModule } from "./modules/deliveries/deliveries.module.js";
 import { ProformasModule } from "./modules/proformas/proformas.module.js";
+import { ExpensesModule } from "./modules/expenses/expenses.module.js";
 
 @Module({
   imports: [
@@ -37,6 +38,7 @@ import { ProformasModule } from "./modules/proformas/proformas.module.js";
     PayablesModule,
     DeliveriesModule,
     ProformasModule,
+    ExpensesModule,
   ],
   controllers: [AppController],
   providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }],

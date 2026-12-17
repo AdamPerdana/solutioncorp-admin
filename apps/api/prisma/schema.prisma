@@ -44,6 +44,7 @@ model Admin {
   purchaseOrders PurchaseOrder[]
   stockMovements StockMovement[]
   salesInvoices  SalesInvoice[]
+  expenses       Expense[]
 
   @@map("admins")
 }
@@ -264,4 +265,37 @@ model CompanyProfile {
   updatedAt   DateTime @updatedAt
 
   @@map("company_profile")
+}
+
+model ExpenseCategory {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique @db.VarChar(50)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  expenses Expense[]
+
+  @@map("expense_categories")
+}
+
+model Expense {
+  id     Int      @id @default(autoincrement())
+  date   DateTime @db.Date
+  amount Int
+  note   String?  @db.VarChar(255)
+
+  categoryId Int
+  category   ExpenseCategory @relation(fields: [categoryId], references: [id])
+
+  voidedAt DateTime?
+
+  createdById Int
+  createdBy   Admin @relation(fields: [createdById], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([date])
+  @@map("expenses")
 }

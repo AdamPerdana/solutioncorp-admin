@@ -22,6 +22,8 @@ import ReceivablesPage from "./features/receivables/ReceivablesPage";
 import PayablesPage from "./features/payables/PayablesPage";
 import DeliveriesPage from "./features/deliveries/DeliveriesPage";
 import ProformaPage from "./features/proformas/ProformaPage";
+import ExpensesPage from "./features/expenses/ExpensesPage";
+import ExpenseCategoriesPage from "./features/expenses/ExpenseCategoriesPage";
 
 export default function App() {
   return (
@@ -66,6 +68,7 @@ export default function App() {
           {/* KEUANGAN */}
           <Route path={ROUTES.receivables} element={<ReceivablesPage />} />
           <Route path={ROUTES.payables} element={<PayablesPage />} />
+          <Route path={ROUTES.expenses} element={<ExpensesPage />} />
 
           {/* KONTAK */}
           <Route path={ROUTES.customers} element={<CustomersPage />} />
@@ -75,6 +78,10 @@ export default function App() {
           <Route
             path={ROUTES.companyProfile}
             element={<CompanyProfilePage />}
+          />
+          <Route
+            path={ROUTES.expenseCategories}
+            element={<ExpenseCategoriesPage />}
           />
 
           {/* Halaman yang belum dibuat */}
