@@ -1,13 +1,8 @@
+import CalendarMonthOutlined from "@mui/icons-material/CalendarMonthOutlined";
 import PointOfSaleOutlined from "@mui/icons-material/PointOfSaleOutlined";
-import {
-  Box,
-  Button,
-  Chip,
-  MenuItem,
-  TextField,
-  Typography,
-} from "@mui/material";
+import { Box, Button, TextField, Typography } from "@mui/material";
 import { useState } from "react";
+import FilterSelect from "../../components/FilterSelect";
 import { useNavigate } from "react-router";
 import { ROUTES, salesInvoiceDetailPath } from "../../config/routes";
 import { useDebounce } from "../../lib/useDebounce";
@@ -108,10 +103,11 @@ export default function SalesInvoicesPage() {
 
       <Box
         sx={{
-          display: "grid",
-          gridTemplateColumns: { xs: "1fr", sm: "minmax(0, 1fr) 200px" },
+          display: "flex",
+          flexWrap: "wrap",
           gap: 2,
           mt: 3,
+          mb: 2,
         }}
       >
         <TextField
@@ -121,43 +117,28 @@ export default function SalesInvoicesPage() {
             setSearch(e.target.value);
             setPage(1);
           }}
+          sx={{ width: { xs: "100%", sm: 280 } }}
         />
-        <TextField
-          select
-          label="Periode"
+        <FilterSelect
+          icon={<CalendarMonthOutlined />}
           value={period}
-          onChange={(e) => {
-            setPeriod(e.target.value as SalesPeriod);
+          options={Object.entries(PERIOD_LABEL).map(([value, label]) => ({
+            value: value as SalesPeriod,
+            label,
+          }))}
+          onChange={(value) => {
+            setPeriod(value);
             setPage(1);
           }}
-        >
-          {Object.entries(PERIOD_LABEL).map(([value, label]) => (
-            <MenuItem key={value} value={value}>
-              {label}
-            </MenuItem>
-          ))}
-        </TextField>
-      </Box>
-
-      {/* di HP chip status bisa digeser ke samping */}
-      <Box
-        sx={{
-          display: "flex",
-          gap: 1,
-          overflowX: "auto",
-          py: 2,
-          "&::-webkit-scrollbar": { display: "none" },
-        }}
-      >
-        {STATUS_CHOICES.map((choice) => (
-          <Chip
-            key={choice.value}
-            label={choice.label}
-            color={status === choice.value ? "primary" : "default"}
-            variant={status === choice.value ? "filled" : "outlined"}
-            onClick={() => handleStatusChange(choice.value)}
-          />
-        ))}
+          sx={{ flex: { xs: 1, sm: "none" } }}
+        />
+        <FilterSelect
+          label="Status"
+          value={status}
+          options={STATUS_CHOICES}
+          onChange={handleStatusChange}
+          sx={{ flex: { xs: 1, sm: "none" } }}
+        />
       </Box>
 
       {content}

@@ -28,7 +28,12 @@ export class AuthService {
 
     return {
       token,
-      admin: { id: admin.id, username: admin.username, name: admin.name },
+      admin: {
+        id: admin.id,
+        username: admin.username,
+        name: admin.name,
+        isMaster: admin.isMaster,
+      },
     };
   }
 }

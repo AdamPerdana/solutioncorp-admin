@@ -28,16 +28,22 @@ async function main() {
     const existing = await prisma.admin.findUnique({ where: { username } });
     if (existing) throw new Error(`Username "${username}" sudah dipakai`);
 
+    // admin pertama otomatis jadi master
+    const masterCount = await prisma.admin.count({ where: { isMaster: true } });
+
     // simpan, password di-hash
     const admin = await prisma.admin.create({
       data: {
         username,
         name,
         passwordHash: await hashPassword(password),
+        isMaster: masterCount === 0,
       },
     });
 
-    console.log(`Admin "${admin.username}" berhasil dibuat.`);
+    console.log(
+      `Admin "${admin.username}" berhasil dibuat${admin.isMaster ? " (master)" : ""}.`,
+    );
   } catch (error) {
     console.error(error instanceof Error ? error.message : error);
     process.exitCode = 1;

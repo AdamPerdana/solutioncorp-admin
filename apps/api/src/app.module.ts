@@ -19,6 +19,9 @@ import { ProformasModule } from "./modules/proformas/proformas.module.js";
 import { ExpensesModule } from "./modules/expenses/expenses.module.js";
 import { MarketplaceModule } from "./modules/marketplace/marketplace.module.js";
 import { ReportsModule } from "./modules/reports/reports.module.js";
+import { AdminsModule } from "./modules/admins/admins.module.js";
+import { OpeningBalancesModule } from "./modules/opening-balances/opening-balances.module.js";
+import { DashboardModule } from "./modules/dashboard/dashboard.module.js";
 
 @Module({
   imports: [
@@ -43,6 +46,9 @@ import { ReportsModule } from "./modules/reports/reports.module.js";
     ExpensesModule,
     MarketplaceModule,
     ReportsModule,
+    AdminsModule,
+    OpeningBalancesModule,
+    DashboardModule,
   ],
   controllers: [AppController],
   providers: [AppService, { provide: APP_GUARD, useClass: ThrottlerGuard }],

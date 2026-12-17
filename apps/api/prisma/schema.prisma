@@ -39,6 +39,7 @@ model Admin {
   passwordHash String   @db.VarChar(255)
   name         String   @db.VarChar(100)
   isActive     Boolean  @default(true)
+  isMaster     Boolean  @default(false)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
@@ -102,6 +103,8 @@ model PurchaseOrder {
   total           Int
 
   isDropship     Boolean       @default(false)
+  // hutang dari sistem lama (Setup Awal), tanpa item
+  isOpening      Boolean       @default(false)
   salesInvoiceId Int?          @unique
   salesInvoice   SalesInvoice? @relation(fields: [salesInvoiceId], references: [id])
 
@@ -187,6 +190,8 @@ model SalesInvoice {
   channel     SalesChannel  @default(POS)
   status      InvoiceStatus @default(FINAL)
   isDropship  Boolean       @default(false)
+  // piutang dari sistem lama (Setup Awal), tanpa item
+  isOpening   Boolean       @default(false)
 
   customerId      Int?
   customer        Customer? @relation(fields: [customerId], references: [id])

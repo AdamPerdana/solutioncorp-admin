@@ -2,8 +2,8 @@ import { Box, Divider, Paper, Typography } from "@mui/material";
 import { useState, type ReactNode } from "react";
 import { formatDate, formatRupiah } from "../../lib/format";
 import { percent } from "./format";
-import PeriodFilter from "./PeriodFilter";
-import { presetPeriod } from "./periods";
+import PeriodFilter from "../../components/PeriodFilter";
+import { presetPeriod } from "../../lib/periods";
 import { useProfitLoss } from "./queries";
 
 function Line({

@@ -1,13 +1,6 @@
-import {
-  Alert,
-  Box,
-  Paper,
-  Snackbar,
-  ToggleButton,
-  ToggleButtonGroup,
-  Typography,
-} from "@mui/material";
+import { Alert, Box, Paper, Snackbar, Typography } from "@mui/material";
 import { useState } from "react";
+import FilterSelect from "../../components/FilterSelect";
 import PayInvoiceDialog from "../../components/PayInvoiceDialog";
 import { useCompanyProfile } from "../../lib/companyProfile";
 import { formatRupiah } from "../../lib/format";
@@ -118,26 +111,18 @@ export default function ReceivablesPage() {
         </Alert>
       )}
 
-      {/* HP: 4 tombol dibagi rata selebar layar */}
-      <ToggleButtonGroup
+      <FilterSelect<ReceivableType>
+        label="Tampilkan"
         value={type}
-        exclusive
-        size="small"
-        sx={{
-          mt: 3,
-          mb: 2,
-          width: { xs: "100%", sm: "auto" },
-          "& .MuiToggleButton-root": { flex: { xs: 1, sm: "none" } },
-        }}
-        onChange={(_, value) => {
-          if (value) setType(value);
-        }}
-      >
-        <ToggleButton value="all">Semua</ToggleButton>
-        <ToggleButton value="overdue">Telat</ToggleButton>
-        <ToggleButton value="term">Tempo</ToggleButton>
-        <ToggleButton value="cod">COD</ToggleButton>
-      </ToggleButtonGroup>
+        options={[
+          { value: "all", label: "Semua" },
+          { value: "overdue", label: "Telat" },
+          { value: "term", label: "Tempo" },
+          { value: "cod", label: "COD" },
+        ]}
+        onChange={setType}
+        sx={{ mt: 3, mb: 2, width: { xs: "100%", sm: "auto" } }}
+      />
 
       {content}
 
