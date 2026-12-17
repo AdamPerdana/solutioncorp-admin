@@ -1,7 +1,7 @@
 import { Box, Paper, TablePagination, Typography } from "@mui/material";
 import { formatDate, formatRupiah } from "../../lib/format";
 import InvoicePrintActions from "./InvoicePrintActions";
-import InvoiceShareActions from "./InvoiceShareActions";
+import InvoiceShareActions from "../../components/InvoiceShareActions";
 import SalesInvoiceStatusChip from "./SalesInvoiceStatusChip";
 import type { SalesInvoice } from "./types";
 
@@ -15,8 +15,6 @@ type Props = {
   onOpen: (invoice: SalesInvoice) => void;
 };
 
-// HP: nomor + status di atas, customer + tanggal di tengah, total di bawah
-// layar lebar: sebaris kayak tabel
 const ROW_GRID = {
   display: "grid",
   columnGap: 2,
@@ -113,7 +111,11 @@ export default function SalesInvoicesList({
             <SalesInvoiceStatusChip invoice={invoice} />
           </Box>
           <Box sx={{ gridArea: "actions", display: "flex" }}>
-            <InvoiceShareActions invoice={invoice} variant="icon" />
+            <InvoiceShareActions
+              invoice={invoice}
+              phone={invoice.customer?.phone ?? invoice.customerPhone}
+              variant="icon"
+            />
             <InvoicePrintActions invoice={invoice} variant="icons" />
           </Box>
         </Box>

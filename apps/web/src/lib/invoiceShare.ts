@@ -1,8 +1,20 @@
-import { formatRupiah } from "../../lib/format";
-import type { SalesInvoice } from "./types";
+import { api } from "./api";
+import { formatRupiah } from "./format";
+
+export type ShareableInvoice = {
+  id: number;
+  number: string | null;
+  publicToken: string;
+  customerName: string;
+  total: number;
+  paymentMethod: "TUNAI" | "TEMPO";
+  dueDate: string;
+  paidAt: string | null;
+  voidedAt: string | null;
+};
 
 // "28 Desember 2026"
-function longDate(value: string) {
+export function longDate(value: string) {
   return new Intl.DateTimeFormat("id-ID", {
     day: "numeric",
     month: "long",
@@ -11,11 +23,15 @@ function longDate(value: string) {
   }).format(new Date(value));
 }
 
+export function invoicePdfUrl(id: number) {
+  return `${api.defaults.baseURL}/sales-invoices/${id}/pdf`;
+}
+
 export function publicInvoiceUrl(token: string) {
   return `${window.location.origin}/i/${token}`;
 }
 
-function paymentLine(invoice: SalesInvoice) {
+function paymentLine(invoice: ShareableInvoice) {
   if (invoice.paidAt) return "Status: LUNAS";
   if (invoice.paymentMethod === "TEMPO") {
     return `Jatuh tempo: ${longDate(invoice.dueDate)}`;
@@ -23,8 +39,7 @@ function paymentLine(invoice: SalesInvoice) {
   return "Pembayaran: saat barang sampai";
 }
 
-// pesan "Kirim link"
-export function linkMessage(invoice: SalesInvoice, companyName: string) {
+export function linkMessage(invoice: ShareableInvoice, companyName: string) {
   return [
     `Halo ${invoice.customerName},`,
     "Berikut invoice pesanan Anda:",
@@ -41,12 +56,10 @@ export function linkMessage(invoice: SalesInvoice, companyName: string) {
   ].join("\n");
 }
 
-// pesan singkat file PDF
-export function pdfMessage(invoice: SalesInvoice) {
+export function pdfMessage(invoice: ShareableInvoice) {
   return `Halo ${invoice.customerName}, berikut invoice ${invoice.number} (${formatRupiah(invoice.total)}). File PDF terlampir.`;
 }
 
-// "INV/20261214/161014" + "Customer A" → "INV-20261214-161014 Customer A.pdf"
-export function invoicePdfFileName(invoice: SalesInvoice) {
+export function invoicePdfFileName(invoice: ShareableInvoice) {
   return `${invoice.number!.replaceAll("/", "-")} ${invoice.customerName}.pdf`;
 }

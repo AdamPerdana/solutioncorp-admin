@@ -25,7 +25,7 @@ import { purchaseOrderDetailPath, ROUTES } from "../../config/routes";
 import { formatDate, formatDateTime, formatRupiah } from "../../lib/format";
 import DeliverSalesInvoiceDialog from "./DeliverSalesInvoiceDialog";
 import InvoicePrintActions from "./InvoicePrintActions";
-import InvoiceShareActions from "./InvoiceShareActions";
+import InvoiceShareActions from "../../components/InvoiceShareActions";
 import { getFulfillmentLabel, getPaymentLabel } from "./invoiceStatus";
 import { useRegenerateLink, useSalesInvoice } from "./queries";
 import SalesInvoiceStatusChip from "./SalesInvoiceStatusChip";
@@ -148,7 +148,11 @@ export default function SalesInvoiceDetailPage() {
 
       {/* kirim + cetak: sebaris di laptop, bertumpuk 2-2 di HP */}
       <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mt: 2 }}>
-        <InvoiceShareActions invoice={invoice} variant="buttons" />
+        <InvoiceShareActions
+          invoice={invoice}
+          phone={invoice.customer?.phone ?? invoice.customerPhone}
+          variant="buttons"
+        />
         <InvoicePrintActions invoice={invoice} variant="buttons" />
       </Box>
 

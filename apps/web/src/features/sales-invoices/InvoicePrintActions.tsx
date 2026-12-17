@@ -5,8 +5,9 @@ import { Alert, Box, Button, IconButton, Link, Tooltip } from "@mui/material";
 import type { MouseEvent } from "react";
 import { Link as RouterLink } from "react-router";
 import { ROUTES } from "../../config/routes";
-import { deliveryNotePdfUrl, invoicePdfUrl } from "./api";
-import { useCompanyProfile } from "./queries";
+import { useCompanyProfile } from "../../lib/companyProfile";
+import { invoicePdfUrl } from "../../lib/invoiceShare";
+import { deliveryNotePdfUrl } from "./api";
 import type { SalesInvoice } from "./types";
 
 type Props = {
@@ -16,7 +17,6 @@ type Props = {
 
 const NEW_TAB = { target: "_blank", rel: "noopener" };
 
-// klik ikon di baris daftar detail tidak terbuka
 function stopRowClick(event: MouseEvent) {
   event.stopPropagation();
 }
