@@ -24,6 +24,10 @@ import DeliveriesPage from "./features/deliveries/DeliveriesPage";
 import ProformaPage from "./features/proformas/ProformaPage";
 import ExpensesPage from "./features/expenses/ExpensesPage";
 import MarketplacePage from "./features/marketplace/MarketplacePage";
+import ProfitLossPage from "./features/reports/ProfitLossPage";
+import SalesReportPage from "./features/reports/SalesReportPage";
+import AgingReportPage from "./features/reports/AgingReportPage";
+import InventoryValuePage from "./features/reports/InventoryValuePage";
 import ExpenseCategoriesPage from "./features/expenses/ExpenseCategoriesPage";
 
 export default function App() {
@@ -75,6 +79,15 @@ export default function App() {
           {/* KONTAK */}
           <Route path={ROUTES.customers} element={<CustomersPage />} />
           <Route path={ROUTES.suppliers} element={<SuppliersPage />} />
+
+          {/* LAPORAN */}
+          <Route path={ROUTES.profitLossReport} element={<ProfitLossPage />} />
+          <Route path={ROUTES.salesReport} element={<SalesReportPage />} />
+          <Route path={ROUTES.agingReport} element={<AgingReportPage />} />
+          <Route
+            path={ROUTES.inventoryValueReport}
+            element={<InventoryValuePage />}
+          />
 
           {/* PENGATURAN */}
           <Route
