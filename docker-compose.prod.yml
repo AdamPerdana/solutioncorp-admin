@@ -1,0 +1,39 @@
+name: ${APP_NAME:?APP_NAME belum diisi}
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    image: solutioncorp-admin-api
+    container_name: ${APP_NAME}-api
+    restart: unless-stopped
+    env_file: .env.${APP_NAME}
+    networks:
+      - default
+      - db
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    image: solutioncorp-admin-web
+    container_name: ${APP_NAME}-web
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    # cuma kebuka di server sendiri, buat tes lewat tailscale serve
+    ports:
+      - "127.0.0.1:${WEB_PORT}:80"
+    networks:
+      - default
+      - proxy
+
+networks:
+  # MySQL
+  db:
+    external: true
+  # cloudflared
+  proxy:
+    external: true
