@@ -34,8 +34,16 @@ export class DashboardService {
       await Promise.all([
         this.summary(ymd(from), ymd(to)),
         this.summary(ymd(prev.from), ymd(prev.to)),
-        this.reportsService.sales({ ...query, groupBy: "product" }),
-        this.reportsService.sales({ ...query, groupBy: "customer" }),
+        this.reportsService.sales({
+          from: query.from,
+          to: query.to,
+          groupBy: "product",
+        }),
+        this.reportsService.sales({
+          from: query.from,
+          to: query.to,
+          groupBy: "customer",
+        }),
         this.channels(from, to),
         this.series(from, to),
       ]);
