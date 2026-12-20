@@ -1,7 +1,8 @@
 import { Module } from "@nestjs/common";
 import { APP_GUARD } from "@nestjs/core";
-import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
+import { ThrottlerModule } from "@nestjs/throttler";
 import { AppController } from "./app.controller.js";
+import { RealIpThrottlerGuard } from "./lib/real-ip-throttler.guard.js";
 import { AuthModule } from "./modules/auth/auth.module.js";
 import { ProductsModule } from "./modules/products/products.module.js";
 import { PrismaModule } from "./prisma/prisma.module.js";
@@ -50,6 +51,6 @@ import { DashboardModule } from "./modules/dashboard/dashboard.module.js";
     DashboardModule,
   ],
   controllers: [AppController],
-  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
+  providers: [{ provide: APP_GUARD, useClass: RealIpThrottlerGuard }],
 })
 export class AppModule {}
