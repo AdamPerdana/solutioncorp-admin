@@ -1,18 +1,33 @@
+import { ServiceUnavailableException } from "@nestjs/common";
 import { Test, TestingModule } from "@nestjs/testing";
 import { AppController } from "./app.controller.js";
+import { PrismaService } from "./prisma/prisma.service.js";
 
 describe("AppController", () => {
   let appController: AppController;
+  const prismaMock = { $queryRaw: vi.fn() };
 
   beforeEach(async () => {
+    vi.resetAllMocks();
     const app: TestingModule = await Test.createTestingModule({
       controllers: [AppController],
+      providers: [{ provide: PrismaService, useValue: prismaMock }],
     }).compile();
 
     appController = app.get(AppController);
   });
 
-  it("health balikin status ok", () => {
-    expect(appController.health()).toEqual({ status: "ok" });
+  it("health balikin status ok kalau database nyambung", async () => {
+    prismaMock.$queryRaw.mockResolvedValue([{ 1: 1 }]);
+
+    await expect(appController.health()).resolves.toEqual({ status: "ok" });
+  });
+
+  it("health 503 kalau database mati", async () => {
+    prismaMock.$queryRaw.mockRejectedValue(new Error("connect ECONNREFUSED"));
+
+    await expect(appController.health()).rejects.toBeInstanceOf(
+      ServiceUnavailableException,
+    );
   });
 });
