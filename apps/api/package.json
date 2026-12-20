@@ -21,6 +21,7 @@
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
     "create-admin": "nest build && node dist/scripts/create-admin.js",
     "seed": "nest build && node dist/scripts/seed.js",
+    "reset-demo": "nest build && node dist/scripts/reset-demo.js",
     "prisma:format": "prisma format --config prisma7.config.ts",
     "prisma:migrate": "prisma migrate dev --config prisma7.config.ts",
     "prisma:generate": "prisma generate --config prisma7.config.ts"

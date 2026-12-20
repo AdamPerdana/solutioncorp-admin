@@ -12,6 +12,7 @@ import { useState, type FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { ROUTES } from "../../config/routes";
 import { DEFAULT_APP_NAME } from "../../lib/companyProfile";
+import { useDemoInfo } from "../../lib/demo";
 import { useLogin, usePublicCompanyName } from "./queries";
 
 // 429 = kebanyakan percobaan (rate limit), sisanya anggap salah password
@@ -27,6 +28,7 @@ export default function LoginPage() {
   const location = useLocation();
   const loginMutation = useLogin();
   const companyName = usePublicCompanyName();
+  const { data: demo } = useDemoInfo();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
 
@@ -64,6 +66,26 @@ export default function LoginPage() {
 
         <Box component="form" onSubmit={handleSubmit}>
           <Stack spacing={2}>
+            {demo?.demo && (
+              <Alert
+                severity="info"
+                action={
+                  <Button
+                    color="inherit"
+                    size="small"
+                    onClick={() => {
+                      setUsername(demo.username ?? "");
+                      setPassword(demo.password ?? "");
+                    }}
+                  >
+                    Isi
+                  </Button>
+                }
+              >
+                Mode Demo · {demo.username} / {demo.password}
+              </Alert>
+            )}
+
             {loginMutation.isError && (
               <Alert severity="error">
                 {getLoginError(loginMutation.error)}

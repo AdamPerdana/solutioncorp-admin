@@ -2,6 +2,7 @@ import {
   Alert,
   Box,
   Button,
+  Chip,
   List,
   ListItemButton,
   ListItemIcon,
@@ -42,6 +43,7 @@ import { ROUTES } from "../config/routes";
 import ChangePasswordDialog from "../features/admins/ChangePasswordDialog";
 import { useLogout, useMe } from "../features/auth/queries";
 import { useCompanyName } from "../lib/companyProfile";
+import { useDemoInfo } from "../lib/demo";
 import { useDeliveriesCount } from "../features/deliveries/queries";
 
 type MenuItem = {
@@ -210,6 +212,7 @@ export default function Sidebar({ onNavigate }: SidebarProps) {
   const { data: admin } = useMe();
   const logoutMutation = useLogout();
   const companyName = useCompanyName();
+  const { data: demo } = useDemoInfo();
   const [changingPassword, setChangingPassword] = useState(false);
   const [passwordChanged, setPasswordChanged] = useState(false);
 
@@ -226,9 +229,19 @@ export default function Sidebar({ onNavigate }: SidebarProps) {
         <Typography variant="h6" sx={{ fontSize: 16, lineHeight: 1.2 }}>
           {companyName}
         </Typography>
-        <Typography variant="caption" sx={{ color: "text.secondary" }}>
-          Admin
-        </Typography>
+        {demo?.demo ? (
+          <Chip
+            label="Mode Demo"
+            size="small"
+            color="warning"
+            variant="outlined"
+            sx={{ mt: 0.5 }}
+          />
+        ) : (
+          <Typography variant="caption" sx={{ color: "text.secondary" }}>
+            Admin
+          </Typography>
+        )}
       </Box>
 
       {/* Menu */}
@@ -302,14 +315,16 @@ export default function Sidebar({ onNavigate }: SidebarProps) {
           {admin?.name}
         </Typography>
         <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
-          <Button
-            size="small"
-            color="inherit"
-            startIcon={<KeyOutlined />}
-            onClick={() => setChangingPassword(true)}
-          >
-            Ganti password
-          </Button>
+          {!demo?.demo && (
+            <Button
+              size="small"
+              color="inherit"
+              startIcon={<KeyOutlined />}
+              onClick={() => setChangingPassword(true)}
+            >
+              Ganti password
+            </Button>
+          )}
           <Button
             size="small"
             color="inherit"

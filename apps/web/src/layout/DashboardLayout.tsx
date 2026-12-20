@@ -2,6 +2,7 @@ import { useState } from "react";
 import {
   AppBar,
   Box,
+  Chip,
   Drawer,
   IconButton,
   Toolbar,
@@ -10,6 +11,7 @@ import {
 import MenuOutlined from "@mui/icons-material/MenuOutlined";
 import { Outlet } from "react-router";
 import { useCompanyName } from "../lib/companyProfile";
+import { useDemoInfo } from "../lib/demo";
 import Sidebar from "./Sidebar";
 
 const SIDEBAR_WIDTH = 260;
@@ -26,6 +28,7 @@ const sidebarPaperSx = {
 export default function DashboardLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const companyName = useCompanyName();
+  const { data: demo } = useDemoInfo();
 
   return (
     <Box sx={{ display: "flex", minHeight: "100vh" }}>
@@ -51,9 +54,17 @@ export default function DashboardLayout() {
           >
             <MenuOutlined />
           </IconButton>
-          <Typography variant="h6" sx={{ fontSize: 16 }} noWrap>
+          <Typography variant="h6" sx={{ fontSize: 16, flex: 1 }} noWrap>
             {companyName}
           </Typography>
+          {demo?.demo && (
+            <Chip
+              label="Mode Demo"
+              size="small"
+              color="warning"
+              variant="outlined"
+            />
+          )}
         </Toolbar>
       </AppBar>
 
