@@ -1,12 +1,14 @@
 import { Controller, Get } from "@nestjs/common";
-import { AppService } from "./app.service.js";
+import { ApiOkResponse } from "@nestjs/swagger";
+import { Public } from "./modules/auth/decorators/public.decorator.js";
 
 @Controller()
 export class AppController {
-  constructor(private readonly appService: AppService) {}
-
-  @Get()
-  getHello(): string {
-    return this.appService.getHello();
+  // buat cek server hidup, dipakai Uptime Kuma
+  @Public()
+  @Get("health")
+  @ApiOkResponse({ schema: { example: { status: "ok" } } })
+  health() {
+    return { status: "ok" };
   }
 }
