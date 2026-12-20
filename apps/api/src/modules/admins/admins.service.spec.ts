@@ -1,4 +1,4 @@
-import { BadRequestException } from "@nestjs/common";
+import { BadRequestException, ForbiddenException } from "@nestjs/common";
 import { Test, TestingModule } from "@nestjs/testing";
 import { PrismaService } from "../../prisma/prisma.service.js";
 import { hashPassword, verifyPassword } from "../auth/password.js";
@@ -86,6 +86,20 @@ describe("AdminsService", () => {
         newPassword: "baru12345",
       }),
     ).rejects.toThrow(new BadRequestException("Password lama salah"));
+  });
+
+  it("mode demo ga bisa ganti password sendiri", async () => {
+    vi.stubEnv("DEMO_MODE", "true");
+
+    await expect(
+      service.changeOwnPassword(2, {
+        currentPassword: "demo123",
+        newPassword: "baru12345",
+      }),
+    ).rejects.toThrow(ForbiddenException);
+    expect(prismaMock.admin.update).not.toHaveBeenCalled();
+
+    vi.unstubAllEnvs();
   });
 
   it("reset password admin lain langsung ganti hash", async () => {

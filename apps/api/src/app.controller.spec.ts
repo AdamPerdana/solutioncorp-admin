@@ -30,4 +30,20 @@ describe("AppController", () => {
       ServiceUnavailableException,
     );
   });
+
+  it("demo: false kalau DEMO_MODE ga diisi", () => {
+    expect(appController.demo()).toEqual({ demo: false });
+  });
+
+  it("demo nampilin akun kalau DEMO_MODE=true", () => {
+    vi.stubEnv("DEMO_MODE", "true");
+
+    expect(appController.demo()).toEqual({
+      demo: true,
+      username: "demo",
+      password: "demo123",
+    });
+
+    vi.unstubAllEnvs();
+  });
 });

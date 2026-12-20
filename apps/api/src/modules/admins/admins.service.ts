@@ -1,11 +1,13 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
 import { Prisma } from "../../generated/prisma/client.js";
 import { PrismaService } from "../../prisma/prisma.service.js";
+import { isDemoMode } from "../../lib/demo.js";
 import { hashPassword, verifyPassword } from "../auth/password.js";
 import type {
   ChangePasswordDto,
@@ -76,6 +78,13 @@ export class AdminsService {
   }
 
   async changeOwnPassword(id: number, dto: ChangePasswordDto) {
+    // akun demo dipake rame-rame, jangan sampe ada yang ganti
+    if (isDemoMode()) {
+      throw new ForbiddenException(
+        "Ganti password tidak tersedia di mode demo",
+      );
+    }
+
     const admin = await this.findOne(id);
     const ok = await verifyPassword(dto.currentPassword, admin.passwordHash);
     if (!ok) throw new BadRequestException("Password lama salah");

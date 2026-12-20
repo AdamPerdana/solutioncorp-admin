@@ -17,3 +17,12 @@ export function getSessionHours() {
   }
   return hours;
 }
+
+// batas percobaan login per 30 menit per IP (default 3, demo dilonggarin)
+export function getLoginLimit() {
+  const limit = Number(process.env.LOGIN_LIMIT ?? 3);
+  if (!Number.isInteger(limit) || limit <= 0) {
+    throw new Error("LOGIN_LIMIT harus angka bulat lebih dari 0");
+  }
+  return limit;
+}
