@@ -8,6 +8,7 @@ export default defineConfig({
   },
   datasource: {
     url: env("DATABASE_URL"),
-    shadowDatabaseUrl: env("SHADOW_DATABASE_URL"),
+    // cuma dipakai migrate dev di laptop, di server ga perlu
+    shadowDatabaseUrl: process.env.SHADOW_DATABASE_URL,
   },
 });
